@@ -155,6 +155,7 @@ $('key').addEventListener('click', () => {
   scene.dataset.open = scene.dataset.open !== 'true'
   scene.dataset.touched = true
   speak()
+  if (scene.dataset.open === 'true') $('till').scrollIntoView({ block: 'nearest', behavior: still.matches ? 'auto' : 'smooth' })
   setTimeout(fly, 420)
 })
 $('s-refund').addEventListener('click', () => change({ refundSwitch: !state.refundSwitch }))
