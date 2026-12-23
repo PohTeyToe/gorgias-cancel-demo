@@ -3,36 +3,20 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Did Maya get her $180 back?</title>
-<meta name="robots" content="noindex">
-<link rel="icon" href="data:,">
+<title>“Cancelled” doesn’t mean refunded</title>
+<meta name="description" content="A step that reads an order’s money in Shopify after a cancel, refunds at most once, and writes the handover note.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23fb6b4b'/%3E%3Cpath d='M7 18h18v7H7z' fill='%231b1a19'/%3E%3Cpath d='M10 8h12v6H10z' fill='%23fcfaf8'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <main>
-<section class="scene" id="scene" data-open="false" data-money="owed" aria-label="A support desk with a till">
+<section class="scene" id="scene" data-open="false" data-money="owed" aria-label="A support desk">
   <header class="say">
-    <h1>Cancelled at ShipHero. Did Maya get her <span data-total>$180</span> back?</h1>
-    <p>The ticket is yours now. Make the call, then the till opens.</p>
+    <h1>“Cancelled” doesn’t mean refunded. This step tells your team.</h1>
+    <p>ShipHero, the warehouse app, cancelled Maya’s order. My step then reads the money in Shopify and writes your team’s note.</p>
   </header>
 
-  <article class="monitor" aria-label="The ticket">
-    <div class="screen">
-      <div class="bar"><b>Maya</b><span>Cancel my jacket, please</span></div>
-      <ol class="log">
-        <li><i class="ok"></i><span>Cancel order in ShipHero</span><em>Status 200</em></li>
-        <li id="step2"><i></i><span>Cancel order in Shopify</span><em></em></li>
-      </ol>
-      <p class="why" id="why">Shopify: <a href="https://shopify.dev/docs/api/admin-graphql/latest/mutations/orderCancel" target="_blank" rel="noopener">“Cannot cancel an order that has already been canceled”</a>. We assume that’s logged as a failed step.</p>
-      <div class="note" id="note">
-        <p id="note-text"></p>
-        <a id="note-link" target="_blank" rel="noopener"></a>
-      </div>
-    </div>
-    <div class="stand" aria-hidden="true"></div>
-  </article>
-
-  <div class="maya">
+  <div class="maya" id="maya">
     <svg viewBox="0 0 160 190" role="img" aria-label="Framed photo of Maya, a sample customer">
       <rect x="3" y="3" width="154" height="184" rx="8" fill="#1b1a19"/><rect x="13" y="13" width="134" height="164" rx="3" fill="#ffd896"/>
       <path d="M41 92c-6-46 16-66 41-66s46 22 38 68c-2 16 6 24 2 38H38c-5-14 5-24 3-40z" fill="#363433"/>
@@ -40,18 +24,40 @@
       <ellipse cx="81" cy="84" rx="28" ry="34" fill="#cf8a63"/><path d="M52 78c8-6 14-22 18-30 8 14 24 22 40 24 0-26-12-38-29-38-19 0-31 16-29 44z" fill="#363433"/>
       <circle cx="71" cy="86" r="3.2" fill="#1b1a19"/><circle cx="93" cy="86" r="3.2" fill="#1b1a19"/>
       <path class="mouth flat" d="M73 103h18"/><path class="mouth smile" d="M71 100q11 11 22 0"/>
+      <g class="tip"><rect x="88" y="142" width="62" height="34" rx="4" fill="#a9dca2" stroke="#5f9a58" stroke-width="3" transform="rotate(-8 119 159)"/><circle cx="119" cy="159" r="8" fill="#5f9a58"/></g>
     </svg>
-    <p class="bubble" id="bubble">Did my refund go through?</p>
+    <p class="bubble" id="bubble"></p>
   </div>
 
+  <article class="monitor" aria-labelledby="t-doc">
+    <div class="screen">
+      <h2 id="t-doc">The documented note</h2>
+      <ol class="log">
+        <li class="good"><i></i><span>Cancel in ShipHero</span><em>Done</em></li>
+        <li id="step2"><i></i><span>Cancel in Shopify</span><em></em></li>
+      </ol>
+      <div class="note" id="doc">
+        <p id="doc-text"></p>
+        <a id="doc-link" target="_blank" rel="noopener"></a>
+      </div>
+      <p class="why" id="why">Sent if Gorgias counts <a href="https://shopify.dev/docs/api/admin-graphql/latest/mutations/orderCancel" target="_blank" rel="noopener">Shopify’s refusal</a> as a failed step. Its docs don’t say.</p>
+    </div>
+    <div class="stand" aria-hidden="true"></div>
+  </article>
+
+  <article class="sheet" id="sheet" aria-labelledby="t-mine" aria-live="polite">
+    <h2 id="t-mine">The note my step writes</h2>
+    <ul id="facts"></ul>
+    <p class="first" id="first"></p>
+  </article>
+
   <div class="till" id="till">
-    <div class="flag"><small>Shopify order</small><strong id="order-status">Cancelled</strong></div>
+    <div class="flag"><small>Shopify order</small><strong>Cancelled</strong></div>
     <div class="body">
-      <div class="window"><small>Order total</small><output data-total>$180</output></div>
-      <div class="keys" id="keys">
+      <div class="window"><small>Order total</small><output data-total></output></div>
+      <div class="keys">
         <span class="k" aria-hidden="true"></span><span class="k" aria-hidden="true"></span><span class="k" aria-hidden="true"></span><span class="k" aria-hidden="true"></span><span class="k" aria-hidden="true"></span>
-        <button type="button" data-guess="paid">She’s been paid</button>
-        <button type="button" data-guess="owed">She’s still owed</button>
+        <button type="button" id="key" aria-expanded="false" aria-controls="drawer">Open the till</button>
       </div>
     </div>
     <div class="crank" aria-hidden="true"></div>
@@ -59,65 +65,58 @@
     <div class="well"><div class="drawer" id="drawer">
       <div class="tray" aria-hidden="true">
         <span class="slot"></span><span class="slot"></span><span class="slot"></span>
-        <div class="cash"><i></i><i></i><i></i><b>Maya’s <span data-total>$180</span></b></div>
+        <div class="cash" id="cash"><i></i><i></i><i></i><b>Maya’s <span data-total></span></b></div>
         <div class="slip"><b id="slip"></b></div>
       </div>
       <div class="front" aria-hidden="true"><span></span></div>
     </div></div>
   </div>
 
-  <div class="desk" aria-hidden="true"></div>
+  <div class="verdict" aria-live="polite">
+    <strong id="v-line"></strong>
+    <p><b id="v-tag"></b> <span id="v-src"></span></p>
+  </div>
 
-  <svg class="parcel" viewBox="0 0 210 170" aria-hidden="true">
-    <path d="M10 46h190v116H10z" fill="#ffd896"/><path d="M10 46 34 12h142l24 34z" fill="#f8c97b"/><path d="M88 46h34v116H88z" fill="#f0b45a"/><path d="M88 46l6-34h22l6 34z" fill="#e5a548"/>
-    <g transform="rotate(-6 105 104)"><rect x="24" y="82" width="162" height="44" rx="5" fill="#fcfaf8" stroke="#1b1a19" stroke-width="4"/><text x="105" y="111" text-anchor="middle" font-family="Young Serif" font-size="21" fill="#1b1a19">Jacket, held</text></g>
-  </svg>
-
-  <div class="call">
-    <p class="ask" id="ask">Press a key on the till.</p>
-    <div class="verdict" id="verdict" aria-live="polite" hidden>
-      <strong id="v-line"></strong> <span id="v-more"></span>
-      <p class="src"><b id="v-tag"></b> <span id="v-src"></span></p>
+  <div class="desk">
+    <svg class="parcel" viewBox="0 0 230 170" aria-hidden="true">
+      <path d="M10 46h210v116H10z" fill="#ffd896"/><path d="M10 46 34 12h162l24 34z" fill="#f8c97b"/><path d="M98 46h34v116H98z" fill="#f0b45a"/><path d="M98 46l6-34h22l6 34z" fill="#e5a548"/>
+      <g transform="rotate(-5 115 104)"><rect x="22" y="80" width="186" height="46" rx="5" fill="#fcfaf8" stroke="#1b1a19" stroke-width="4"/><text x="115" y="111" text-anchor="middle" font-family="Young Serif" font-size="21" fill="#1b1a19">Jacket, not sent</text></g>
+    </svg>
+    <div class="things">
+      <div class="plate">
+        <div class="row"><span id="l-refund">ShipHero sends the money back</span><button type="button" role="switch" aria-labelledby="l-refund" id="s-refund"><i></i></button><a href="https://developer.shiphero.com/schema/types/cancel-order-input.html" target="_blank" rel="noopener">No default stated</a></div>
+        <div class="row"><span id="l-cancel">ShipHero cancels in Shopify too</span><button type="button" role="switch" aria-labelledby="l-cancel" id="s-cancel"><i></i></button><a href="https://developer.shiphero.com/schema/types/cancel-order-input.html" target="_blank" rel="noopener">On by default</a></div>
+        <div class="row mine"><span id="l-may">My step may refund</span><button type="button" role="switch" aria-labelledby="l-may" id="s-may"><i></i></button><small id="may-now"></small></div>
+      </div>
+      <div class="own">
+        <label class="tag"><span>Your order total</span><span class="amt">$<input id="total" inputmode="decimal" autocomplete="off" value="180" maxlength="9" aria-describedby="total-err"></span></label>
+        <button type="button" class="bank" id="pay" aria-pressed="false"><span>Maya’s card</span><b id="pay-now"></b><small id="pay-flip"></small></button>
+        <button type="button" class="ticket" id="order-first" aria-pressed="false"><span>Reached Shopify first</span><b id="first-now"></b><small>Timing isn’t documented. Tap to swap</small></button>
+        <p class="err" id="total-err" role="alert"></p>
+      </div>
     </div>
   </div>
-
-  <div class="plate" id="plate">
-    <p class="cover" id="cover"><span>ShipHero’s switches<small>Hidden until you call it</small></span></p>
-    <div class="row"><span id="l-refund">Give the money back<small>No default stated</small></span>
-      <button type="button" role="switch" aria-labelledby="l-refund" id="s-refund"><i></i></button></div>
-    <div class="row"><span id="l-cancel">Cancel in Shopify too<small>On unless you turn it off</small></span>
-      <button type="button" role="switch" aria-labelledby="l-cancel" id="s-cancel"><i></i></button></div>
-  </div>
 </section>
 
-<section class="hand" id="hand">
-  <div class="yours">
-    <h2>Now hand it over properly</h2>
-    <p>Two lines the next person needs. Try your own order.</p>
-    <label>Order total <span class="amt">$<input id="total" inputmode="decimal" autocomplete="off" value="180" aria-describedby="total-err"></span></label>
-    <p class="err" id="total-err" role="alert"></p>
-    <fieldset><legend>Maya’s card was</legend>
-      <label><input type="radio" name="pay" value="captured" checked><span>Charged</span></label>
-      <label><input type="radio" name="pay" value="authorized"><span>Only on hold</span></label></fieldset>
-    <fieldset><legend>Which cancel reached Shopify first?</legend>
-      <label><input type="radio" name="first" value="shiphero" checked><span>ShipHero’s</span></label>
-      <label><input type="radio" name="first" value="step2"><span>Step two</span></label></fieldset>
-    <p class="fine">The timing isn’t documented, so both can happen.</p>
+<section class="wall" aria-labelledby="t-wall">
+  <div class="tell">
+    <h2 id="t-wall">64 ways it can go</h2>
+    <p>Every mix of card, switches, timing, a lost reply and a second try. Open a drawer to put it on the desk.</p>
+    <div class="modes" role="group" aria-label="Who handles Shopify">
+      <button type="button" data-method="readsError" aria-pressed="true">Two-step action</button>
+      <button type="button" data-method="asksFirst" aria-pressed="false">My step</button>
+      <button type="button" data-method="mayRefund" aria-pressed="false">My step, may refund</button>
+    </div>
+    <p class="score" id="score" aria-live="polite"></p>
+    <p class="fine">Combinations, not how often each happens. I read how Gorgias describes its note; I haven’t seen one. Nothing was refunded twice by any method. The store is a stand-in; the step and its requests are real, and the requests pass <a href="https://shopify.dev/docs/api/admin-graphql" target="_blank" rel="noopener">Shopify’s live schema</a>.</p>
+    <details><summary>Why it reads the order, not the error</summary>
+      <p>Shopify lists eight error codes for a cancel. None means “already cancelled”. <a href="https://shopify.dev/docs/api/admin-graphql/latest/mutations/orderCancel" target="_blank" rel="noopener">Its own example</a> uses <code>INVALID</code>, and <a href="https://shopify.dev/docs/api/usage/response-codes" target="_blank" rel="noopener">errors arrive inside a normal 200 reply</a>.</p></details>
+    <details><summary>What the step just did</summary><ol id="trail"></ol></details>
   </div>
-  <article class="card" aria-live="polite">
-    <h3>Handover</h3>
-    <dl>
-      <dt>Did money move?</dt><dd id="h-money"></dd>
-      <dt>Check first</dt><dd id="h-check"></dd>
-    </dl>
-    <p class="stamp" id="h-stamp"></p>
-    <details><summary>Where to read it in Shopify</summary>
-      <p>On the order: <code>cancelledAt</code>, <code>displayFinancialStatus</code>, <code>totalRefundedSet</code> and <code>transactions</code>. <a href="https://shopify.dev/docs/api/admin-graphql/latest/objects/Order" target="_blank" rel="noopener">Shopify’s Order fields</a></p></details>
-  </article>
+  <div class="cabinet" id="cabinet" role="group" aria-label="64 cases. Use the arrow keys to move."></div>
 </section>
 <footer>
-  <p>Nothing live was called. This is a small model of the quoted documents. Maya, the jacket and the price are samples.</p>
-  <p>Independent work by Abdallah Safi. Not affiliated with Gorgias, ShipHero or Shopify.</p>
+  <p>No live store was called. Maya, the jacket and the price are samples. Independent work by Abdallah Safi, not affiliated with Gorgias, ShipHero or Shopify.</p>
 </footer>
 </main>
 <script type="module" src="app.js"></script>

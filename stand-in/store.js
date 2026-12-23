@@ -89,12 +89,13 @@ export function createStore(sdl, { payment = 'charged', amount = 180, currency =
       cancelled: Boolean(order.cancelledAt), received: received(), refunded: refunded(),
       money: received() === 0 ? (order.cancelledAt ? 'released' : 'held') : refunded() > received() ? 'refundedTwice' : refunded() === received() ? 'refunded' : 'owed',
     }),
-    /** `lose(call)` returns true when the reply to that call should go missing. The call still takes effect. */
-    client({ lose = () => false, after = () => {} } = {}) {
+    /** `lose(call)` returns true when the reply to that call should go missing. The call still takes effect. `drop(call)` stops the call itself. */
+    client({ lose = () => false, drop = () => false, after = () => {} } = {}) {
       const calls = []
       const send = async (query, variables) => {
         const call = { n: calls.length + 1, name: /\b(?:query|mutation) (\w+)/.exec(query)[1], change: query.startsWith('mutation'), variables }
         calls.push(call)
+        if (drop(call)) throw new Error('Stand-in: request never arrived')
         const body = JSON.parse(JSON.stringify(await graphql({ schema, source: query, variableValues: variables, rootValue: root })))
         if (body.errors) call.errors = body.errors
         after(call)

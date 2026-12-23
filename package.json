@@ -1,1 +1,16 @@
-{"name":"was-maya-refunded","private":true,"type":"module","scripts":{"dev":"node server.mjs","test":"node --test"},"devDependencies":{"esbuild":"^0.28.2","graphql":"^16.15.0"}}
+{
+  "name": "cancel-safely",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "npm run build && node scripts/serve.mjs",
+    "build": "node scripts/build.mjs",
+    "test": "node --test",
+    "matrix": "node evidence/run.mjs",
+    "schema": "node scripts/schema.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "graphql": "^16.15.0"
+  }
+}
