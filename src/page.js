@@ -84,7 +84,7 @@ function paint(result) {
 function speak() {
   const open = scene.dataset.open === 'true'
   $('bubble').textContent = now.bubble(open)
-  $('key').textContent = open ? 'Close the till' : 'Open the till'
+  $('key').textContent = open ? 'Shut the drawer' : 'Look in the drawer'
   $('key').setAttribute('aria-expanded', open)
 }
 
