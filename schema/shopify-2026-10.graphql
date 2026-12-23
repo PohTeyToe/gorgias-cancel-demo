@@ -1,0 +1,318 @@
+# The parts of Shopify's Admin GraphQL schema this step uses, copied from the published schema.
+# Source: https://shopify.dev/admin-graphql-direct-proxy/2026-10
+# Fetched: 2026-12-23. Rebuild with: npm run schema
+
+schema {
+  query: QueryRoot
+  mutation: Mutation
+}
+
+directive @idempotent(key: String!) on FIELD
+
+type QueryRoot {
+  order(id: ID!): Order
+  node(id: ID!): Node
+}
+
+type Order implements Node {
+  id: ID!
+  cancelledAt: DateTime
+  capturable: Boolean!
+  currencyCode: CurrencyCode!
+  presentmentCurrencyCode: CurrencyCode!
+  totalReceivedSet: MoneyBag!
+  totalRefundedSet: MoneyBag!
+  transactions(first: Int): [OrderTransaction!]!
+}
+
+scalar DateTime
+
+enum CurrencyCode {
+  USD
+  EUR
+  GBP
+  CAD
+  AFN
+  ALL
+  DZD
+  AOA
+  ARS
+  AMD
+  AWG
+  AUD
+  BBD
+  AZN
+  BDT
+  BSD
+  BHD
+  BIF
+  BYN
+  BZD
+  BMD
+  BTN
+  BAM
+  BRL
+  BOB
+  BWP
+  BND
+  BGN
+  MMK
+  KHR
+  CVE
+  XCG
+  KYD
+  XAF
+  CLP
+  CNY
+  COP
+  KMF
+  CDF
+  CRC
+  HRK
+  CZK
+  DKK
+  DJF
+  DOP
+  XCD
+  EGP
+  ERN
+  ETB
+  FKP
+  XPF
+  FJD
+  GIP
+  GMD
+  GHS
+  GTQ
+  GYD
+  GEL
+  GNF
+  HTG
+  HNL
+  HKD
+  HUF
+  ISK
+  INR
+  IDR
+  ILS
+  IRR
+  IQD
+  JMD
+  JPY
+  JEP
+  JOD
+  KZT
+  KES
+  KID
+  KWD
+  KGS
+  LAK
+  LVL
+  LBP
+  LSL
+  LRD
+  LYD
+  LTL
+  MGA
+  MKD
+  MOP
+  MWK
+  MVR
+  MRU
+  MXN
+  MYR
+  MUR
+  MDL
+  MAD
+  MNT
+  MZN
+  NAD
+  NPR
+  ANG
+  NZD
+  NIO
+  NGN
+  NOK
+  OMR
+  PAB
+  PKR
+  PGK
+  PYG
+  PEN
+  PHP
+  PLN
+  QAR
+  RON
+  RUB
+  RWF
+  WST
+  SHP
+  SAR
+  RSD
+  SCR
+  SLL
+  SGD
+  SDG
+  SOS
+  SYP
+  ZAR
+  KRW
+  SSP
+  SBD
+  LKR
+  SRD
+  SZL
+  SEK
+  CHF
+  TWD
+  THB
+  TJS
+  TZS
+  TOP
+  TTD
+  TND
+  TRY
+  TMT
+  UGX
+  UAH
+  AED
+  UYU
+  UZS
+  VUV
+  VES
+  VND
+  XOF
+  YER
+  ZMW
+  USDC
+  BYR
+  STD
+  STN
+  VED
+  VEF
+  XXX
+}
+
+type MoneyBag {
+  shopMoney: MoneyV2!
+}
+
+type MoneyV2 {
+  amount: Decimal!
+}
+
+scalar Decimal
+
+type OrderTransaction implements Node {
+  id: ID!
+  kind: OrderTransactionKind!
+  status: OrderTransactionStatus!
+  gateway: String
+  amountSet: MoneyBag!
+}
+
+enum OrderTransactionKind {
+  SALE
+  CAPTURE
+  AUTHORIZATION
+  VOID
+  REFUND
+  CHANGE
+  EMV_AUTHORIZATION
+  SUGGESTED_REFUND
+}
+
+enum OrderTransactionStatus {
+  SUCCESS
+  FAILURE
+  PENDING
+  ERROR
+  AWAITING_RESPONSE
+  UNKNOWN
+}
+
+type Mutation {
+  orderCancel(orderId: ID!, refundMethod: OrderCancelRefundMethodInput, restock: Boolean!, reason: OrderCancelReason!): OrderCancelPayload
+  refundCreate(input: RefundInput!): RefundCreatePayload
+}
+
+type OrderCancelPayload {
+  jobResult: OrderCancelJobResult
+  orderCancelUserErrors: [OrderCancelUserError!]!
+}
+
+input OrderCancelRefundMethodInput {
+  originalPaymentMethodsRefund: Boolean
+}
+
+enum OrderCancelReason {
+  CUSTOMER
+  DECLINED
+  FRAUD
+  INVENTORY
+  STAFF
+  OTHER
+}
+
+type OrderCancelJobResult implements Node {
+  id: ID!
+  done: Boolean!
+  status: OrderCancelStatus!
+  errors: [OrderCancelUserError!]!
+}
+
+type OrderCancelUserError {
+  code: OrderCancelUserErrorCode
+  message: String!
+}
+
+enum OrderCancelUserErrorCode {
+  NO_REFUND_PERMISSION
+  NO_REFUND_TO_STORE_CREDIT_PERMISSION
+  STORE_CREDIT_REFUND_EXPIRATION_IN_PAST
+  STORE_CREDIT_REFUND_MISSING_CUSTOMER
+  STORE_CREDIT_REFUND_B2B_NOT_SUPPORTED
+  NOT_FOUND
+  INVALID
+  INTERNAL_ERROR
+}
+
+interface Node {
+  id: ID!
+}
+
+enum OrderCancelStatus {
+  STARTED
+  SUCCEEDED
+  FAILED
+}
+
+type RefundCreatePayload {
+  refund: Refund
+  userErrors: [UserError!]!
+}
+
+input RefundInput {
+  orderId: ID!
+  note: String
+  transactions: [OrderTransactionInput!]
+  allowOverRefunding: Boolean = false
+}
+
+input OrderTransactionInput {
+  amount: Money!
+  gateway: String!
+  kind: OrderTransactionKind!
+  orderId: ID!
+  parentId: ID
+}
+
+scalar Money
+
+type Refund implements Node {
+  id: ID!
+}
+
+type UserError {
+  message: String!
+}
