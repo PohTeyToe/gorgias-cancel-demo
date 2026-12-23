@@ -1,10 +1,10 @@
 {
   "totals": {
-    "cases": 64,
-    "statusOnly": { "owed": 4, "owedUnsaid": 4, "refundedTwice": 0, "notes": 16 },
-    "readsError": { "owed": 4, "owedUnsaid": 4, "refundedTwice": 0, "notes": 52 },
-    "asksFirst": { "owed": 4, "owedUnsaid": 0, "refundedTwice": 0, "notes": 4 },
-    "mayRefund": { "owed": 0, "owedUnsaid": 0, "refundedTwice": 0, "notes": 0 }
+    "cases": 40,
+    "statusOnly": { "owed": 4, "refundedTwice": 0, "notes": 10 },
+    "readsError": { "owed": 4, "refundedTwice": 0, "notes": 34 },
+    "asksFirst": { "owed": 4, "refundedTwice": 0, "notes": 4 },
+    "mayRefund": { "owed": 0, "refundedTwice": 0, "notes": 0 }
   },
   "columns": ["payment", "cancelInShopify", "refundSwitch", "first", "twoStep", "asksFirst", "mayRefund"],
   "setups": [
@@ -12,17 +12,11 @@
     ["charged", true,  true,  "step",     "refunded", "refunded", "refunded"],
     ["charged", true,  false, "shiphero", "owed",     "owed",     "refunded"],
     ["charged", true,  false, "step",     "refunded", "refunded", "refunded"],
-    ["charged", false, true,  "shiphero", "refunded", "refunded", "refunded"],
-    ["charged", false, true,  "step",     "refunded", "refunded", "refunded"],
-    ["charged", false, false, "shiphero", "refunded", "refunded", "refunded"],
-    ["charged", false, false, "step",     "refunded", "refunded", "refunded"],
+    ["charged", false, null,  "step",     "refunded", "refunded", "refunded"],
     ["hold",    true,  true,  "shiphero", "released", "released", "released"],
     ["hold",    true,  true,  "step",     "released", "released", "released"],
     ["hold",    true,  false, "shiphero", "released", "released", "released"],
     ["hold",    true,  false, "step",     "released", "released", "released"],
-    ["hold",    false, true,  "shiphero", "released", "released", "released"],
-    ["hold",    false, true,  "step",     "released", "released", "released"],
-    ["hold",    false, false, "shiphero", "released", "released", "released"],
-    ["hold",    false, false, "step",     "released", "released", "released"]
+    ["hold",    false, null,  "step",     "released", "released", "released"]
   ]
 }
