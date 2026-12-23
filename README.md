@@ -21,7 +21,7 @@ npm install
 npm run dev      # http://localhost:5300
 npm test         # tests for the step
 npm run matrix   # the 40 cases, compared with expected.json
-npm run random   # 100,000 random orders, about 40 seconds
+npm run random   # 100,000 random orders, about 35 seconds
 npm run schema   # check every request against Shopify's live schema again
 ```
 
@@ -48,11 +48,11 @@ Why it reads the order instead of the error: Shopify lists eight error codes for
 - **The page:** all 40 drawers in all three modes, checking that the headline, bubble, till and reason agree.
 - **100,000 random orders:** lost replies, reruns, late refunds, odd records, several payments and other people refunding, all mixed (`evidence/random.mjs`, fixed seed). The stand-in had no limit on refunding too much.
 
-| 100,000 random orders, 174,702 runs of the step | |
+| 100,000 random orders, 175,165 runs of the step | |
 | --- | --- |
 | Wrong amount sent or written | 0 |
 | "Done" when it wasn't | 0 |
-| Refunded twice, someone else's refund showed up late | 3,168, out of 25,535 refunds the step sent or asked for |
+| Refunded twice, someone else's refund showed up late | 3,250, out of 26,227 refunds the step sent or asked for |
 | Refunded twice, any other reason | 0 |
 
 These orders are built to go wrong, so none of this is a rate for a real store.
@@ -69,8 +69,8 @@ The tests run the real request text through GraphQL.js. The page uses a lighter 
 ## Limits
 
 - The 4 are one setup (charged card, ShipHero cancels in Shopify, its refund switch off, ShipHero first) with four retry variants. This says nothing about how often it happens.
-- **The one remaining case:** if someone else, such as ShipHero or a teammate, has sent a refund that Shopify doesn't show until after the step's last look, the step can refund a second time. It watches for about 6 seconds, longer if it had to cancel or refund first. Shopify's default limit on refunding more than was paid should catch this, but I haven't tested that live. Leaving `mayRefund` off removes it for orders that were already cancelled.
-- The rerun check relies on Shopify showing the staff note as soon as the order shows as cancelled. If the cancellation details are missing, the step asks a person. I haven't seen this on a live store.
+- **The one remaining case:** if someone else, such as ShipHero or a teammate, has sent a refund that Shopify doesn't show until after the step's last look, the step can refund a second time. It watches for about 6 seconds, longer if it had to cancel or refund first. Shopify's default limit on refunding more than was paid should catch this, but I haven't tested that live. The page says so beside the switch. Leaving `mayRefund` off removes it for orders that were already cancelled.
+- The rerun check needs Shopify to show the staff note by the rerun's last look at the order. The random run delays the note by a few seconds, not longer. If the cancellation details are missing, the step asks a person. I haven't seen this on a live store.
 - Resending the step's own refund is safe for 24 hours. After that Shopify forgets the key, and the step relies on reading the order first.
 - If Shopify says the same refund is already in progress, the step doesn't resend. It watches, then asks a person to check.
 - **Inferred:** with ShipHero's refund switch off, the customer is still owed. ShipHero's page describes the switch but doesn't say this outright, and states no default for it.

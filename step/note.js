@@ -10,7 +10,7 @@ export function facts(order) {
   if (order.charged || order.refunded) lines.push(`${$(order.refunded)} refunded.`)
   if (order.onHold) lines.push(`${$(order.onHold)} ${order.cancelled ? 'may still be' : 'is'} on hold.`)
   else if (order.money === 'released' && order.hadHold) lines.push('The hold is gone.')
-  if (!order.oneCurrency) lines.push(`The buyer pays in ${order.currency}.`)
+  if (!order.oneCurrency) lines.push(`The shop is in ${order.shopCurrency}. The buyer pays in ${order.currency}.`)
   if (order.why) lines.push(order.why)
   lines.push(order.cancelled ? 'The order says Cancelled.' : 'The order is still open.')
   return lines

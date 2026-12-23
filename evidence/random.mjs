@@ -20,8 +20,8 @@ async function oneOrder(d, count) {
   const money = () => (buyer === 'JPY' ? d.whole(100, 50000) : d.whole(50, 50000) / 100)
   const payments = Array.from({ length: d.pick([1, 1, 1, 1, 2, 3]) }, () => ({ hold: d.chance(0.3), amount: money() }))
   const store = createStore(pageEngine, {
-    payments, presentment: buyer, jobDelay: d.whole(0, 9), refundAppears: d.pick([0, 0, 0, 3, 12, 40, null]), releaseAfter: d.pick([0, 0, 0, 5, 40, null]),
-    fault: d.pick([null, null, null, null, null, null, 'no-refund-permission', 'job-fails', 'job-never-ends', 'refund-refused', 'refund-stays-pending', 'refund-fails-later', 'refund-shows-late', 'key-in-use']),
+    payments, presentment: buyer, jobDelay: d.whole(0, 9), refundAppears: d.pick([0, 0, 0, 3, 12, 40, null]), releaseAfter: d.pick([0, 0, 0, 5, 40, null]), noteAppears: d.pick([0, 0, 0, 2, 4]),
+    fault: d.pick([null, null, null, null, null, null, 'no-refund-permission', 'job-fails', 'job-cancels-but-errors', 'job-cancels-but-errors', 'job-never-ends', 'refund-refused', 'refund-stays-pending', 'refund-fails-later', 'refund-shows-late', 'key-in-use']),
   })
   const others = () => store.records().filter((t) => t.by !== 'step')
 

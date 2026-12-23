@@ -53,9 +53,9 @@ test('ShipHero cancels between the read and the cancel: the refusal is not taken
   const may = await go({ client: mid, mayRefund: true })
   assert.equal(may.done, true); assert.equal(may.truth.refunded, 180)
 })
-test('ShipHero cancels while our accepted cancel is still queued: our job fails, the money still decides', async () => {
+test('ShipHero cancels while our accepted cancel is still queued: our job fails, a person checks the money', async () => {
   const r = await go({ store: { jobDelay: 2 }, client: (s) => ({ after: (call) => { if (call.name === 'CancelOrder') s.cancel({ refund: false }) } }) })
-  assert.equal(r.done, false); assert.equal(r.note.first, 'Refund $180 once.'); assert.equal(r.truth.refunded, 0)
+  assert.equal(r.done, false); assert.equal(r.note.first, 'Check if the $180 refund went through. If not, refund once.'); assert.equal(r.truth.refunded, 0)
 })
 test('a refund already on its way is waited for, not repeated', async () => {
   const r = await go({ before: (s) => s.cancel({ refund: true, refundDelay: 3 }), mayRefund: true })
@@ -242,8 +242,8 @@ test('the page’s light engine gives the same result as the real GraphQL one in
 
 test('two currencies: the note gives what the buyer paid, in their currency, and nothing is sent', async () => {
   const note = async (options, before = cancelledUnpaid) => { const r = await go({ store: options, before, mayRefund: true }); assert.equal(r.sent('RefundOrder'), 0); return r.note }
-  assert.deepEqual(await note({ amount: 250, presentment: 'CAD' }), { facts: ['CA$250 charged.', 'CA$0 refunded.', 'The buyer pays in CAD.', 'The order says Cancelled.'], first: 'Refund the full CA$250 they paid, in CAD, once.', said: null })
-  assert.deepEqual(await note({ amount: 85.5, presentment: 'EUR' }), { facts: ['€85.50 charged.', '€0 refunded.', 'The buyer pays in EUR.', 'The order says Cancelled.'], first: 'Refund the full €85.50 they paid, in EUR, once.', said: null })
+  assert.deepEqual(await note({ amount: 250, presentment: 'CAD' }), { facts: ['CA$250 charged.', 'CA$0 refunded.', 'The shop is in USD. The buyer pays in CAD.', 'The order says Cancelled.'], first: 'Refund the full CA$250 they paid, in CAD, once.', said: null })
+  assert.deepEqual(await note({ amount: 85.5, presentment: 'EUR' }), { facts: ['€85.50 charged.', '€0 refunded.', 'The shop is in USD. The buyer pays in EUR.', 'The order says Cancelled.'], first: 'Refund the full €85.50 they paid, in EUR, once.', said: null })
   const partly = await note({ amount: 250, presentment: 'CAD' }, (s) => { s.refundByHand(60); s.cancel({ refund: false }) })
   assert.equal(partly.first, 'Check why only CA$60 went back before you send the rest.')
   // A full refund in the buyer's currency counts as full, whatever the exchange rate did since.
@@ -268,6 +268,14 @@ test('a rerun knows its own earlier cancel by the staff note and never sends a s
   // An order that is cancelled but won't say by whom is treated the same way.
   const unsigned = await look([['SALE', 'SUCCESS']], { received: 180, cancellation: null })
   assert.deepEqual(unsigned.changes, []); assert.match(unsigned.note.first, /^Check if/)
+})
+test('the cancel job reports an error but the order is cancelled anyway: the refund counts as asked for', async () => {
+  for (const [refundAppears, noteAppears] of [[12, 4], [12, null], [null, 4]]) {
+    const r = await go({ store: { fault: 'job-cancels-but-errors', refundAppears, noteAppears }, mayRefund: true })
+    assert.equal(r.sent('RefundOrder'), 0); assert.equal(r.done, false); assert.match(r.note.first, /^Check if the \$180 refund went through/)
+    r.store.settle()
+    assert.equal(r.store.truth().refunded, refundAppears === null ? 0 : 180)
+  }
 })
 test('two holds, one released: the note gives only the hold that is left', async () => {
   const r = await look([['AUTHORIZATION', 'SUCCESS', 180], ['AUTHORIZATION', 'SUCCESS', 200], ['VOID', 'SUCCESS', 180, 0]])
@@ -297,8 +305,8 @@ test('all 40 drawers in all three modes: headline, bubble, till, reason, switch 
   let seen = 0
   for (const mode of ['readsError', 'asksFirst', 'mayRefund']) for (const row of results.rows) {
     const { payment, cancelInShopify, refundSwitch, first, loseReply, sentTwice } = row
-    const state = { payment, cancelInShopify, refundSwitch: refundSwitch ?? false, first, loseReply, sentTwice, amount: 180, currency: 'USD', mayRefund: mode === 'mayRefund' }
-    const mine = await runCase(pageEngine, state.mayRefund ? 'mayRefund' : 'asksFirst', state)
+    const state = { payment, cancelInShopify, refundSwitch: refundSwitch ?? false, first, loseReply, sentTwice, amount: 180, currency: 'USD', method: mode }
+    const mine = await runCase(pageEngine, mode === 'mayRefund' ? 'mayRefund' : 'asksFirst', state)
     const v = view(state, { mine, plain: await runCase(pageEngine, 'readsError', state) })
     // Worked out from the setup and the calls, not from what the view read.
     const sent = mine.calls.some((c) => c.name === 'RefundOrder')
@@ -310,8 +318,11 @@ test('all 40 drawers in all three modes: headline, bubble, till, reason, switch 
     assert.equal(v.till, { owed: 'Maya’s $180', refunded: 'Refunded', released: 'Hold released' }[money], where)
     assert.match(v.reason.lead + v.reason.text, money === 'owed' ? /she’s owed/ : sent ? /^It refunded once/
       : payment === 'hold' ? (byShipHero && refundSwitch ? /authorization is voided/ : /hold will be automatically released/)
-        : byShipHero ? /a refund is issued instead/ : /^It cancelled the order/, where)
-    assert.match(v.mayNow, money === 'owed' ? /^Off: a person/ : sent ? /^On: it sent one/ : payment === 'hold' ? /never charged/ : byShipHero ? /ShipHero refunded her/ : /its cancel refunded her/, where)
+        : byShipHero ? /a refund is issued instead/ : mode === 'readsError' ? /^Cancel Shopify order cancelled it and refunded her/ : /^It cancelled the order/, where)
+    // Nobody gets credit for what someone else did.
+    assert.equal(v.reason.tag, money === 'owed' ? 'My reading' : sent ? 'My step' : byShipHero ? (payment === 'hold' && !refundSwitch ? 'Shopify says' : 'ShipHero says')
+      : payment === 'hold' ? 'Shopify says' : mode === 'readsError' ? 'Two-step action' : 'My step', where)
+    assert.match(v.mayNow, money === 'owed' ? /^Off: a person/ : sent ? /^On: it sent one/ : payment === 'hold' ? /never charged/ : byShipHero ? /ShipHero refunded her/ : /the cancel refunded her/, where)
     assert.equal(v.first, money === 'owed' ? 'Refund $180 once.' : null, where)
     assert.equal(row[mode], money, where)
     assert.equal(v.runs.length, sentTwice ? 2 : 1); assert.ok(v.runs.every((lines) => lines.length))

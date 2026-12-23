@@ -10,7 +10,7 @@
 </head>
 <body>
 <main>
-<section class="scene" id="scene" data-open="false" data-touched="false" data-money="owed" aria-label="A support desk">
+<section class="scene" id="scene" data-open="true" data-touched="false" data-money="owed" aria-label="A support desk">
   <header class="say">
     <h1>ShipHero’s cancel can block Gorgias’s refund step.</h1>
     <p>ShipHero is the warehouse app. My step finds Maya’s <span data-total></span>.</p>
@@ -49,7 +49,7 @@
       <div class="window"><span class="sr">Order total</span><output data-total></output></div>
       <div class="keys">
         <span class="k" aria-hidden="true"></span><span class="k" aria-hidden="true"></span><span class="k" aria-hidden="true"></span><span class="k" aria-hidden="true"></span><span class="k" aria-hidden="true"></span>
-        <button type="button" id="key" aria-expanded="false" aria-controls="drawer">Open the till</button>
+        <button type="button" id="key" aria-expanded="true" aria-controls="drawer">Close the till</button>
       </div>
     </div>
     <div class="crank" aria-hidden="true"></div>
@@ -78,7 +78,7 @@
     <div class="things">
       <div class="plate">
         <div class="row"><span id="l-refund">ShipHero sends the money back</span><button type="button" role="switch" aria-labelledby="l-refund" id="s-refund"><i></i></button><a href="https://developer.shiphero.com/schema/types/cancel-order-input.html" target="_blank" rel="noopener">No default stated</a></div>
-        <div class="row mine"><span id="l-may">My step sends a missing refund</span><button type="button" role="switch" aria-labelledby="l-may" id="s-may"><i></i></button><small id="may-now"></small></div>
+        <div class="row mine"><span id="l-may">My step sends a missing refund</span><button type="button" role="switch" aria-labelledby="l-may" id="s-may"><i></i></button><small id="may-now"></small><small class="risk" id="may-risk">Can refund twice if someone else’s refund shows late.</small></div>
       </div>
       <div class="own">
         <div class="tag"><label for="total">Change the order total</label><span class="amt"><select id="currency" aria-label="Currency Maya pays in"><option>USD</option><option>CAD</option><option>EUR</option></select><input id="total" inputmode="decimal" autocomplete="off" value="180" maxlength="9" aria-describedby="total-err"></span></div>
@@ -106,13 +106,13 @@
       <button type="button" data-method="mayRefund" aria-pressed="false">My step, refund on</button>
     </div>
     <p class="score" id="score" aria-live="polite"></p>
-    <p class="fine">Combinations, not how often each happens. The step is real; the store is a stand-in I wrote. It allows double refunds, and none happened here.</p>
+    <p class="fine">Combinations, not how often each happens. The step is real; the store is a stand-in I wrote. It allows double refunds; none happened in these 40.</p>
     <details><summary>Why it reads the order, not the error</summary>
       <p>Shopify lists eight error codes for a cancel. None means “already cancelled”. Its example uses <code>INVALID</code>.</p>
       <a href="https://shopify.dev/docs/api/admin-graphql/latest/mutations/orderCancel" target="_blank" rel="noopener">Shopify’s cancel page</a>
       <a href="https://docs.gorgias.com/en-US/view-event-logs-for-ai-agent-actions-1059784" target="_blank" rel="noopener">Gorgias’s event logs</a>
       <a href="https://shopify.dev/docs/api/usage/response-codes" target="_blank" rel="noopener">Shopify’s 200 replies</a></details>
-    <details><summary>What the step just did</summary><div id="trail"></div></details>
+    <details><summary>What my step does here</summary><div id="trail"></div></details>
   </div>
   <div class="cabinet" id="cabinet" role="group" aria-label="40 cases. Use the arrow keys to move."></div>
 </section>

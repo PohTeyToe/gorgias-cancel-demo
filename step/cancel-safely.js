@@ -52,7 +52,7 @@ export function read(order) {
   const cancelled = Boolean(order.cancelledAt)
   return {
     cancelled, money, why: why ?? null, charged, refunded, onHold, hadHold: holds.length > 0, payments,
-    currency: order.presentmentCurrencyCode, oneCurrency: order.currencyCode === order.presentmentCurrencyCode,
+    shopCurrency: order.currencyCode, currency: order.presentmentCurrencyCode, oneCurrency: order.currencyCode === order.presentmentCurrencyCode,
     // Did this step cancel it, now or in an earlier run? Then a full refund was already asked for.
     ours: cancelled && order.cancellation?.staffNote === STAFF_NOTE,
     unsigned: cancelled && !order.cancellation,
@@ -120,14 +120,14 @@ export async function cancelSafely({ orderId, shopify, mayRefund = false, wait =
     if (order.refunded || !['owed', 'held', 'released'].includes(order.money)) return finish(false, order)
     const cancel = await send('cancel', CANCEL_ORDER, { orderId, staffNote: STAFF_NOTE }, (d) => ({ id: d.orderCancel?.jobResult?.id, errors: d.orderCancel?.orderCancelUserErrors ?? [] }))
     said = cancel.said
-    // Unless Shopify clearly refused, our cancel may have sent the refund already.
+    // Unless Shopify refused it outright, count the refund as asked for, even if the job later reports an error.
     triedRefund = !cancel.refused
     // Accepted only means queued. Ask until Shopify says it ran.
     for (let i = 0; cancel.id && i < tries; i++) {
       await wait(pause)
       const job = await send('ask', CANCEL_RESULT, { id: cancel.id }, (d) => ({ id: d.node?.done, errors: d.node?.errors ?? [] }))
       said = job.said ?? said
-      if (job.id) { triedRefund = !job.refused; break }
+      if (job.id) break
     }
     order = await readUntil((o) => o.cancelled)
     if (!order?.cancelled) return finish(false, order, said)

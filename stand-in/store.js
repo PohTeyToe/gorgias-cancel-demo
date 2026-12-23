@@ -6,10 +6,10 @@ const REFUSED = 'Cannot cancel an order that has already been canceled' // Shopi
 /**
  * Amounts are in the buyer's currency. `payments` is a list like { hold: false, amount: 180 }.
  * `limit` turns on Shopify's default limit on refunding more than was paid. It is off unless a test asks for it.
- * `jobDelay`, `refundAppears` and `releaseAfter` are waits in ticks for the step's own cancel. null means never.
+ * `jobDelay`, `refundAppears`, `releaseAfter` and `noteAppears` (the staff note) are waits in ticks for the step's own cancel. null means never.
  */
 export function createStore(engine, { payment = 'charged', amount = 180, payments = [{ hold: payment === 'hold', amount }], currency = 'USD', presentment = currency,
-  jobDelay = 1, refundAppears = 0, releaseAfter = 0, fault = null, limit = false } = {}) {
+  jobDelay = 1, refundAppears = 0, releaseAfter = 0, noteAppears = 0, fault = null, limit = false } = {}) {
   const order = { id: 'gid://shopify/Order/1042', cancelledAt: null, cancellation: null }
   const transactions = []
   const jobs = new Map()
@@ -36,10 +36,11 @@ export function createStore(engine, { payment = 'charged', amount = 180, payment
 
   // One cancel, whoever asks for it. An authorized hold is released either way (quoted from Shopify).
   // `refundDelay`: the refund shows as pending first. `refundAppears`: it isn't on the order at all until later.
-  function cancel({ refund, refundDelay = 0, refundAppears = 0, releaseAfter = 0, by = 'other', staffNote = null, seen = null }) {
+  function cancel({ refund, refundDelay = 0, refundAppears = 0, releaseAfter = 0, noteAppears = 0, by = 'other', staffNote = null, seen = null }) {
     if (order.cancelledAt) return { code: 'INVALID', message: REFUSED }
     order.cancelledAt = '2026-12-23T12:00:00Z'
-    order.cancellation = { staffNote }
+    order.cancellation = { staffNote: null }
+    later(noteAppears, () => { order.cancellation = { staffNote } })
     for (const hold of holding()) later(releaseAfter, () => release(hold, by))
     const value = cents(received() - refunded())
     if (refund && value > 0) later(refundAppears, () => {
@@ -69,7 +70,8 @@ export function createStore(engine, { payment = 'charged', amount = 180, payment
       const seen = lastRead
       jobs.set(job.id, job)
       if (fault !== 'job-never-ends') later(jobDelay, () => {
-        const error = fault === 'job-fails' ? { code: 'INTERNAL_ERROR', message: 'Stand-in: the cancel failed' } : cancel({ refund: true, refundAppears, releaseAfter, by: 'step', staffNote, seen })
+        const error = fault === 'job-fails' ? { code: 'INTERNAL_ERROR', message: 'Stand-in: the cancel failed' } : cancel({ refund: true, refundAppears, releaseAfter, noteAppears, by: 'step', staffNote, seen })
+          ?? (fault === 'job-cancels-but-errors' ? { code: 'INTERNAL_ERROR', message: 'Stand-in: the cancel failed' } : null)
         Object.assign(job, { done: true, status: error ? 'FAILED' : 'SUCCEEDED', errors: error ? [error] : [] })
       })
       return { jobResult: job, orderCancelUserErrors: [] }

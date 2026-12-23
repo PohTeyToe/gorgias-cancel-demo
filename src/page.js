@@ -8,7 +8,7 @@ const $ = (id) => document.getElementById(id)
 const scene = $('scene')
 const still = matchMedia('(prefers-reduced-motion: reduce)')
 const START = { payment: 'charged', cancelInShopify: true, refundSwitch: false, first: 'shiphero', loseReply: false, sentTwice: false }
-const state = { ...START, amount: 180, currency: 'USD', mayRefund: false }
+const state = { ...START, amount: 180, currency: 'USD', method: 'readsError' }
 
 /** A plain amount from 0.01 to 99,999.99, or null. */
 function parseTotal(text) {
@@ -18,7 +18,7 @@ function parseTotal(text) {
 
 let turn = 0
 async function runDesk() {
-  const mine = await runCase(pageEngine, state.mayRefund ? 'mayRefund' : 'asksFirst', state)
+  const mine = await runCase(pageEngine, state.method === 'mayRefund' ? 'mayRefund' : 'asksFirst', state)
   const plain = await runCase(pageEngine, 'readsError', state)
   return { mine, plain }
 }
@@ -45,10 +45,11 @@ function paint(result) {
     : 'https://docs.gorgias.com/en-US/view-event-logs-for-ai-agent-actions-1059784'
 
   $('facts').replaceChildren(...now.facts.map((text) => el('li', text)))
-  $('t-mine').textContent = now.first ? 'The note my step writes' : 'No note needed. My step read:'
+  $('t-mine').textContent = now.first ? 'The note my step writes' : 'No note needed. My step reads:'
   $('first').textContent = now.first ?? ''
   $('first').hidden = !now.first
   $('sheet').classList.toggle('done', !now.first)
+  $('sheet').classList.toggle('long', now.facts.length > 3)
   $('mini').textContent = now.mini
 
   const { tag, text, url, lead } = now.reason
@@ -65,7 +66,8 @@ function paint(result) {
 
   $('s-refund').setAttribute('aria-checked', state.refundSwitch)
   $('s-cancel').setAttribute('aria-checked', state.cancelInShopify)
-  $('s-may').setAttribute('aria-checked', state.mayRefund)
+  $('s-may').setAttribute('aria-checked', state.method === 'mayRefund')
+  $('may-risk').hidden = state.method !== 'mayRefund'
   $('may-now').textContent = now.mayNow
   $('s-refund').disabled = $('order-first').disabled = !state.cancelInShopify
   $('currency').value = state.currency
@@ -105,6 +107,7 @@ function fly() {
 async function change(patch, { keepCase = false } = {}) {
   if (Object.keys(patch).length) scene.dataset.touched = true
   Object.assign(state, keepCase ? {} : { loseReply: false, sentTwice: false }, patch)
+  shelve()
   const mine = ++turn
   const before = scene.dataset.money
   const next = await runDesk()
@@ -129,7 +132,7 @@ $('key').addEventListener('click', () => {
 })
 $('s-refund').addEventListener('click', () => change({ refundSwitch: !state.refundSwitch }))
 $('s-cancel').addEventListener('click', () => change({ cancelInShopify: !state.cancelInShopify }))
-$('s-may').addEventListener('click', () => change({ mayRefund: !state.mayRefund }))
+$('s-may').addEventListener('click', () => change({ method: state.method === 'mayRefund' ? 'asksFirst' : 'mayRefund' }))
 $('currency').addEventListener('change', (e) => change({ currency: e.target.value }, { keepCase: true }))
 $('pay').addEventListener('click', () => change({ payment: state.payment === 'hold' ? 'charged' : 'hold' }))
 $('order-first').addEventListener('click', () => change({ first: state.first === 'step' ? 'shiphero' : 'step' }))
@@ -149,7 +152,7 @@ const boxes = results.rows.map((row, i) => {
   b.append(document.createElement('i'))
   b.addEventListener('click', () => {
     const { payment, cancelInShopify, refundSwitch, first, loseReply, sentTwice } = row
-    change({ payment, cancelInShopify, refundSwitch: refundSwitch ?? false, first, loseReply, sentTwice, currency: 'USD', mayRefund: method === 'mayRefund' }, { keepCase: true })
+    change({ payment, cancelInShopify, refundSwitch: refundSwitch ?? false, first, loseReply, sentTwice, currency: 'USD' }, { keepCase: true })
     scene.dataset.open = 'true'
     scene.scrollIntoView({ behavior: still.matches ? 'auto' : 'smooth' })
     $('key').focus({ preventScroll: true })
@@ -167,8 +170,8 @@ cabinet.addEventListener('keydown', (e) => {
   boxes[at + move].tabIndex = 0
   boxes[at + move].focus()
 })
-let method = 'readsError'
 function shelve() {
+  const { method } = state
   results.rows.forEach((row, i) => {
     const look = row[method] !== 'owed' ? 'ok' : method === 'asksFirst' ? 'told' : 'silent'
     boxes[i].className = look
@@ -183,9 +186,8 @@ function shelve() {
   }[method])
   document.querySelectorAll('[data-method]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.method === method))
 }
-document.querySelectorAll('[data-method]').forEach((b) => b.addEventListener('click', () => { method = b.dataset.method; shelve() }))
+document.querySelectorAll('[data-method]').forEach((b) => b.addEventListener('click', () => change({ method: b.dataset.method }, { keepCase: true })))
 
-shelve()
 change({})
 
 // On a phone the sheet scrolls away from the switches, so a short copy of it stays at the bottom.

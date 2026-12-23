@@ -1,11 +1,11 @@
 {
  "seed": 20261223,
  "orders": 100000,
- "runs": 174702,
- "notes": 106040,
- "refunds": 25535,
- "doubleRefunds": 3168,
- "lateRefundBySomeoneElse": 3168,
+ "runs": 175165,
+ "notes": 105224,
+ "refunds": 26227,
+ "doubleRefunds": 3250,
+ "lateRefundBySomeoneElse": 3250,
  "wrongAmounts": 0,
  "falseDone": 0
 }

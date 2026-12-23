@@ -21,13 +21,15 @@ export const shipheroFirst = (state) => state.cancelInShopify && state.first ===
 
 export function view(state, { mine, plain }) {
   const amount = cash(state.amount * 1000, state.currency)
-  const { money } = mine.truth
+  // In the two-step view nothing on the desk was done by my step. It only shows the note my step writes for that order.
+  const twoStep = state.method === 'readsError'
+  const { money } = (twoStep ? plain : mine).truth
   // Every run counts: the last one may only have read what an earlier one did.
   const sent = mine.tries.some((run) => run.trail.some((t) => t.did === 'refund'))
-  const { ours } = mine.order
+  const ours = twoStep ? !shipheroFirst(state) : mine.order.ours
 
   const [tag, text, url] = sent ? ['My step', 'It refunded once, then read the order again to be sure.']
-    : ours ? (money === 'refunded' ? ['My step', 'It cancelled the order, asked for the refund and checked it arrived.'] : QUOTES.release)
+    : ours ? (money !== 'refunded' ? QUOTES.release : twoStep ? ['Two-step action', 'Cancel Shopify order cancelled it and refunded her.'] : ['My step', 'It cancelled the order, asked for the refund and checked it arrived.'])
       : money === 'released' ? (state.refundSwitch ? QUOTES.void : QUOTES.release)
         : money === 'refunded' ? QUOTES.refund : QUOTES.owed
 
@@ -43,9 +45,9 @@ export function view(state, { mine, plain }) {
     first: mine.note?.first ?? null,
     mini: mine.done ? `No note needed. ${lines.slice(0, 2).join(' ')}` : `${lines.slice(0, 2).join(' ')} ${mine.note.first}`,
     // The money switch only matters when the order was cancelled with nothing back.
-    mayNow: money === 'owed' ? (!state.mayRefund ? 'Off: a person sends it' : mine.order.oneCurrency ? 'On' : 'On, but a person handles two currencies')
+    mayNow: money === 'owed' ? (state.method !== 'mayRefund' ? 'Off: a person sends it' : mine.order.oneCurrency ? 'On' : 'On, but a person handles two currencies')
       : sent ? 'On: it sent one'
-        : money === 'released' ? 'Not needed: never charged' : ours ? 'Not needed: its cancel refunded her' : 'Not needed: ShipHero refunded her',
+        : money === 'released' ? 'Not needed: never charged' : ours ? 'Not needed: the cancel refunded her' : 'Not needed: ShipHero refunded her',
     steps: [['Cancel in ShipHero', 'Done', ''], ...plain.tries.map((t, i) => [
       i ? 'Second try' : 'Cancel Shopify order',
       { done: 'Done', refused: 'Refused', lost: 'No reply' }[t.reply],
