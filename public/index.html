@@ -3,17 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>“Cancelled” doesn’t mean refunded</title>
-<meta name="description" content="A step that reads an order’s money in Shopify after a cancel, refunds at most once, and writes the handover note.">
+<title>ShipHero’s cancel can block Gorgias’s refund step</title>
+<meta name="description" content="When ShipHero has already cancelled the order in Shopify, the step that refunds the shopper is refused. This step finds the money and tells your team.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23fb6b4b'/%3E%3Cpath d='M7 18h18v7H7z' fill='%231b1a19'/%3E%3Cpath d='M10 8h12v6H10z' fill='%23fcfaf8'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <main>
-<section class="scene" id="scene" data-open="false" data-money="owed" aria-label="A support desk">
+<section class="scene" id="scene" data-open="false" data-touched="false" data-money="owed" aria-label="A support desk">
   <header class="say">
-    <h1>“Cancelled” doesn’t mean refunded. This step tells your team.</h1>
-    <p>ShipHero, the warehouse app, cancelled Maya’s order. My step then reads the money in Shopify and writes your team’s note.</p>
+    <h1>ShipHero’s cancel can block Gorgias’s refund step.</h1>
+    <p>ShipHero is the warehouse app. My step finds Maya’s <span data-total></span>.</p>
   </header>
 
   <div class="maya" id="maya">
@@ -29,18 +29,10 @@
     <p class="bubble" id="bubble"></p>
   </div>
 
-  <article class="monitor" aria-labelledby="t-doc">
+  <article class="monitor" aria-label="Gorgias’s two steps">
     <div class="screen">
-      <h2 id="t-doc">The documented note</h2>
-      <ol class="log">
-        <li class="good"><i></i><span>Cancel in ShipHero</span><em>Done</em></li>
-        <li id="step2"><i></i><span>Cancel in Shopify</span><em></em></li>
-      </ol>
-      <div class="note" id="doc">
-        <p id="doc-text"></p>
-        <a id="doc-link" target="_blank" rel="noopener"></a>
-      </div>
-      <p class="why" id="why">Sent if Gorgias counts <a href="https://shopify.dev/docs/api/admin-graphql/latest/mutations/orderCancel" target="_blank" rel="noopener">Shopify’s refusal</a> as a failed step. Its docs don’t say.</p>
+      <ol class="log" id="log" aria-live="polite"></ol>
+      <a class="quote" href="https://docs.gorgias.com/en-US/support-actions-connect-ai-agent-to-shiphero-1022001" target="_blank" rel="noopener">Gorgias, on refunds: <q>AI Agent must also use Cancel Shopify order</q></a>
     </div>
     <div class="stand" aria-hidden="true"></div>
   </article>
@@ -54,7 +46,7 @@
   <div class="till" id="till">
     <div class="flag"><small>Shopify order</small><strong>Cancelled</strong></div>
     <div class="body">
-      <div class="window"><small>Order total</small><output data-total></output></div>
+      <div class="window"><span class="sr">Order total</span><output data-total></output></div>
       <div class="keys">
         <span class="k" aria-hidden="true"></span><span class="k" aria-hidden="true"></span><span class="k" aria-hidden="true"></span><span class="k" aria-hidden="true"></span><span class="k" aria-hidden="true"></span>
         <button type="button" id="key" aria-expanded="false" aria-controls="drawer">Open the till</button>
@@ -77,48 +69,59 @@
     <p><b id="v-tag"></b> <span id="v-src"></span></p>
   </div>
 
+  <svg class="parcel" viewBox="0 0 230 170" aria-hidden="true">
+    <path d="M10 46h210v116H10z" fill="#ffd896"/><path d="M10 46 34 12h162l24 34z" fill="#f8c97b"/><path d="M98 46h34v116H98z" fill="#f0b45a"/><path d="M98 46l6-34h22l6 34z" fill="#e5a548"/>
+    <path d="M150 88h52v40h-52z" fill="#fcfaf8"/><path d="M158 100h36M158 110h36M158 119h20" stroke="#1b1a19" stroke-width="4"/>
+  </svg>
+
   <div class="desk">
-    <svg class="parcel" viewBox="0 0 230 170" aria-hidden="true">
-      <path d="M10 46h210v116H10z" fill="#ffd896"/><path d="M10 46 34 12h162l24 34z" fill="#f8c97b"/><path d="M98 46h34v116H98z" fill="#f0b45a"/><path d="M98 46l6-34h22l6 34z" fill="#e5a548"/>
-      <g transform="rotate(-5 115 104)"><rect x="22" y="80" width="186" height="46" rx="5" fill="#fcfaf8" stroke="#1b1a19" stroke-width="4"/><text x="115" y="111" text-anchor="middle" font-family="Young Serif" font-size="21" fill="#1b1a19">Jacket, not sent</text></g>
-    </svg>
     <div class="things">
       <div class="plate">
         <div class="row"><span id="l-refund">ShipHero sends the money back</span><button type="button" role="switch" aria-labelledby="l-refund" id="s-refund"><i></i></button><a href="https://developer.shiphero.com/schema/types/cancel-order-input.html" target="_blank" rel="noopener">No default stated</a></div>
         <div class="row"><span id="l-cancel">ShipHero cancels in Shopify too</span><button type="button" role="switch" aria-labelledby="l-cancel" id="s-cancel"><i></i></button><a href="https://developer.shiphero.com/schema/types/cancel-order-input.html" target="_blank" rel="noopener">On by default</a></div>
-        <div class="row mine"><span id="l-may">My step may refund</span><button type="button" role="switch" aria-labelledby="l-may" id="s-may"><i></i></button><small id="may-now"></small></div>
+        <div class="row mine"><span id="l-may">My step sends a missing refund</span><button type="button" role="switch" aria-labelledby="l-may" id="s-may"><i></i></button><small id="may-now"></small></div>
       </div>
       <div class="own">
-        <label class="tag"><span>Your order total</span><span class="amt">$<input id="total" inputmode="decimal" autocomplete="off" value="180" maxlength="9" aria-describedby="total-err"></span></label>
+        <label class="tag"><span>Change the order total</span><span class="amt">$<input id="total" inputmode="decimal" autocomplete="off" value="180" maxlength="9" aria-describedby="total-err"></span></label>
         <button type="button" class="bank" id="pay" aria-pressed="false"><span>Maya’s card</span><b id="pay-now"></b><small id="pay-flip"></small></button>
-        <button type="button" class="ticket" id="order-first" aria-pressed="false"><span>Reached Shopify first</span><b id="first-now"></b><small>Timing isn’t documented. Tap to swap</small></button>
+        <button type="button" class="ticket" id="order-first" aria-pressed="false"><span>Reached Shopify first</span><b id="first-now"></b><small id="first-flip"></small></button>
         <p class="err" id="total-err" role="alert"></p>
       </div>
     </div>
+    <article class="card" aria-labelledby="t-doc">
+      <h2 id="t-doc">How Gorgias describes its note</h2>
+      <p id="doc-text"></p>
+      <p id="maybe">One possible reading: the log marks a working step “Status 200”, and the refusal is a 200 too, so it may show as a success.</p>
+      <a id="doc-link" target="_blank" rel="noopener"></a>
+    </article>
   </div>
 </section>
 
 <section class="wall" aria-labelledby="t-wall">
   <div class="tell">
-    <h2 id="t-wall">64 ways it can go</h2>
+    <h2 id="t-wall">40 ways it can go</h2>
     <p>Every mix of card, switches, timing, a lost reply and a second try. Open a drawer to put it on the desk.</p>
     <div class="modes" role="group" aria-label="Who handles Shopify">
       <button type="button" data-method="readsError" aria-pressed="true">Two-step action</button>
       <button type="button" data-method="asksFirst" aria-pressed="false">My step</button>
-      <button type="button" data-method="mayRefund" aria-pressed="false">My step, may refund</button>
+      <button type="button" data-method="mayRefund" aria-pressed="false">My step, refund on</button>
     </div>
     <p class="score" id="score" aria-live="polite"></p>
-    <p class="fine">Combinations, not how often each happens. I read how Gorgias describes its note; I haven’t seen one. Nothing was refunded twice by any method. The store is a stand-in; the step and its requests are real, and the requests pass <a href="https://shopify.dev/docs/api/admin-graphql" target="_blank" rel="noopener">Shopify’s live schema</a>.</p>
+    <p class="fine">Combinations, not how often each happens. The step is real; the store is a stand-in I wrote. It allows double refunds, and none happened here.</p>
     <details><summary>Why it reads the order, not the error</summary>
-      <p>Shopify lists eight error codes for a cancel. None means “already cancelled”. <a href="https://shopify.dev/docs/api/admin-graphql/latest/mutations/orderCancel" target="_blank" rel="noopener">Its own example</a> uses <code>INVALID</code>, and <a href="https://shopify.dev/docs/api/usage/response-codes" target="_blank" rel="noopener">errors arrive inside a normal 200 reply</a>.</p></details>
+      <p>Shopify lists eight error codes for a cancel. None means “already cancelled”. Its example uses <code>INVALID</code>.</p>
+      <a href="https://shopify.dev/docs/api/admin-graphql/latest/mutations/orderCancel" target="_blank" rel="noopener">Shopify’s cancel page</a>
+      <a href="https://docs.gorgias.com/en-US/view-event-logs-for-ai-agent-actions-1059784" target="_blank" rel="noopener">Gorgias’s event logs</a>
+      <a href="https://shopify.dev/docs/api/usage/response-codes" target="_blank" rel="noopener">Shopify’s 200 replies</a></details>
     <details><summary>What the step just did</summary><ol id="trail"></ol></details>
   </div>
-  <div class="cabinet" id="cabinet" role="group" aria-label="64 cases. Use the arrow keys to move."></div>
+  <div class="cabinet" id="cabinet" role="group" aria-label="40 cases. Use the arrow keys to move."></div>
 </section>
 <footer>
-  <p>No live store was called. Maya, the jacket and the price are samples. Independent work by Abdallah Safi, not affiliated with Gorgias, ShipHero or Shopify.</p>
+  <p>Never run live: no real store was called. Maya, her parcel and the price are samples. Independent work by Abdallah Safi, not affiliated with Gorgias, ShipHero or Shopify.</p>
 </footer>
 </main>
+<p class="mini" id="mini" aria-hidden="true"></p>
 <script type="module" src="app.js"></script>
 </body>
 </html>

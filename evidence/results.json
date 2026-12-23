@@ -1,27 +1,23 @@
 {
- "cases": 64,
+ "cases": 40,
  "totals": {
   "statusOnly": {
    "owed": 4,
-   "owedUnsaid": 4,
    "refundedTwice": 0,
-   "notes": 16
+   "notes": 10
   },
   "readsError": {
    "owed": 4,
-   "owedUnsaid": 4,
    "refundedTwice": 0,
-   "notes": 52
+   "notes": 34
   },
   "asksFirst": {
    "owed": 4,
-   "owedUnsaid": 0,
    "refundedTwice": 0,
    "notes": 4
   },
   "mayRefund": {
    "owed": 0,
-   "owedUnsaid": 0,
    "refundedTwice": 0,
    "notes": 0
   }
@@ -34,26 +30,10 @@
    "first": "shiphero",
    "loseReply": true,
    "sentTwice": true,
-   "statusOnly": {
-    "money": "refunded",
-    "note": false,
-    "saysMoney": false
-   },
-   "readsError": {
-    "money": "refunded",
-    "note": true,
-    "saysMoney": false
-   },
-   "asksFirst": {
-    "money": "refunded",
-    "note": false,
-    "saysMoney": false
-   },
-   "mayRefund": {
-    "money": "refunded",
-    "note": false,
-    "saysMoney": false
-   }
+   "statusOnly": "refunded",
+   "readsError": "refunded",
+   "asksFirst": "refunded",
+   "mayRefund": "refunded"
   },
   {
    "payment": "charged",
@@ -62,26 +42,10 @@
    "first": "shiphero",
    "loseReply": true,
    "sentTwice": false,
-   "statusOnly": {
-    "money": "refunded",
-    "note": true,
-    "saysMoney": false
-   },
-   "readsError": {
-    "money": "refunded",
-    "note": true,
-    "saysMoney": false
-   },
-   "asksFirst": {
-    "money": "refunded",
-    "note": false,
-    "saysMoney": false
-   },
-   "mayRefund": {
-    "money": "refunded",
-    "note": false,
-    "saysMoney": false
-   }
+   "statusOnly": "refunded",
+   "readsError": "refunded",
+   "asksFirst": "refunded",
+   "mayRefund": "refunded"
   },
   {
    "payment": "charged",
@@ -90,26 +54,10 @@
    "first": "shiphero",
    "loseReply": false,
    "sentTwice": true,
-   "statusOnly": {
-    "money": "refunded",
-    "note": false,
-    "saysMoney": false
-   },
-   "readsError": {
-    "money": "refunded",
-    "note": true,
-    "saysMoney": false
-   },
-   "asksFirst": {
-    "money": "refunded",
-    "note": false,
-    "saysMoney": false
-   },
-   "mayRefund": {
-    "money": "refunded",
-    "note": false,
-    "saysMoney": false
-   }
+   "statusOnly": "refunded",
+   "readsError": "refunded",
+   "asksFirst": "refunded",
+   "mayRefund": "refunded"
   },
   {
    "payment": "charged",
@@ -118,26 +66,10 @@
    "first": "shiphero",
    "loseReply": false,
    "sentTwice": false,
-   "statusOnly": {
-    "money": "refunded",
-    "note": false,
-    "saysMoney": false
-   },
-   "readsError": {
-    "money": "refunded",
-    "note": true,
-    "saysMoney": false
-   },
-   "asksFirst": {
-    "money": "refunded",
-    "note": false,
-    "saysMoney": false
-   },
-   "mayRefund": {
-    "money": "refunded",
-    "note": false,
-    "saysMoney": false
-   }
+   "statusOnly": "refunded",
+   "readsError": "refunded",
+   "asksFirst": "refunded",
+   "mayRefund": "refunded"
   },
   {
    "payment": "charged",
@@ -146,26 +78,10 @@
    "first": "step",
    "loseReply": true,
    "sentTwice": true,
-   "statusOnly": {
-    "money": "refunded",
-    "note": false,
-    "saysMoney": false
-   },
-   "readsError": {
-    "money": "refunded",
-    "note": true,
-    "saysMoney": false
-   },
-   "asksFirst": {
-    "money": "refunded",
-    "note": false,
-    "saysMoney": false
-   },
-   "mayRefund": {
-    "money": "refunded",
-    "note": false,
-    "saysMoney": false
-   }
+   "statusOnly": "refunded",
+   "readsError": "refunded",
+   "asksFirst": "refunded",
+   "mayRefund": "refunded"
   },
   {
    "payment": "charged",
@@ -174,26 +90,10 @@
    "first": "step",
    "loseReply": true,
    "sentTwice": false,
-   "statusOnly": {
-    "money": "refunded",
-    "note": true,
-    "saysMoney": false
-   },
-   "readsError": {
-    "money": "refunded",
-    "note": true,
-    "saysMoney": false
-   },
-   "asksFirst": {
-    "money": "refunded",
-    "note": false,
-    "saysMoney": false
-   },
-   "mayRefund": {
-    "money": "refunded",
-    "note": false,
-    "saysMoney": false
-   }
+   "statusOnly": "refunded",
+   "readsError": "refunded",
+   "asksFirst": "refunded",
+   "mayRefund": "refunded"
   },
   {
    "payment": "charged",
@@ -202,26 +102,10 @@
    "first": "step",
    "loseReply": false,
    "sentTwice": true,
-   "statusOnly": {
-    "money": "refunded",
-    "note": false,
-    "saysMoney": false
-   },
-   "readsError": {
-    "money": "refunded",
-    "note": true,
-    "saysMoney": false
-   },
-   "asksFirst": {
-    "money": "refunded",
-    "note": false,
-    "saysMoney": false
-   },
-   "mayRefund": {
-    "money": "refunded",
-    "note": false,
-    "saysMoney": false
-   }
+   "statusOnly": "refunded",
+   "readsError": "refunded",
+   "asksFirst": "refunded",
+   "mayRefund": "refunded"
   },
   {
    "payment": "charged",
@@ -230,26 +114,10 @@
    "first": "step",
    "loseReply": false,
    "sentTwice": false,
-   "statusOnly": {
-    "money": "refunded",
-    "note": false,
-    "saysMoney": false
-   },
-   "readsError": {
-    "money": "refunded",
-    "note": false,
-    "saysMoney": false
-   },
-   "asksFirst": {
-    "money": "refunded",
-    "note": false,
-    "saysMoney": false
-   },
-   "mayRefund": {
-    "money": "refunded",
-    "note": false,
-    "saysMoney": false
-   }
+   "statusOnly": "refunded",
+   "readsError": "refunded",
+   "asksFirst": "refunded",
+   "mayRefund": "refunded"
   },
   {
    "payment": "charged",
@@ -258,26 +126,10 @@
    "first": "shiphero",
    "loseReply": true,
    "sentTwice": true,
-   "statusOnly": {
-    "money": "owed",
-    "note": false,
-    "saysMoney": false
-   },
-   "readsError": {
-    "money": "owed",
-    "note": true,
-    "saysMoney": false
-   },
-   "asksFirst": {
-    "money": "owed",
-    "note": true,
-    "saysMoney": true
-   },
-   "mayRefund": {
-    "money": "refunded",
-    "note": false,
-    "saysMoney": false
-   }
+   "statusOnly": "owed",
+   "readsError": "owed",
+   "asksFirst": "owed",
+   "mayRefund": "refunded"
   },
   {
    "payment": "charged",
@@ -286,26 +138,10 @@
    "first": "shiphero",
    "loseReply": true,
    "sentTwice": false,
-   "statusOnly": {
-    "money": "owed",
-    "note": true,
-    "saysMoney": false
-   },
-   "readsError": {
-    "money": "owed",
-    "note": true,
-    "saysMoney": false
-   },
-   "asksFirst": {
-    "money": "owed",
-    "note": true,
-    "saysMoney": true
-   },
-   "mayRefund": {
-    "money": "refunded",
-    "note": false,
-    "saysMoney": false
-   }
+   "statusOnly": "owed",
+   "readsError": "owed",
+   "asksFirst": "owed",
+   "mayRefund": "refunded"
   },
   {
    "payment": "charged",
@@ -314,26 +150,10 @@
    "first": "shiphero",
    "loseReply": false,
    "sentTwice": true,
-   "statusOnly": {
-    "money": "owed",
-    "note": false,
-    "saysMoney": false
-   },
-   "readsError": {
-    "money": "owed",
-    "note": true,
-    "saysMoney": false
-   },
-   "asksFirst": {
-    "money": "owed",
-    "note": true,
-    "saysMoney": true
-   },
-   "mayRefund": {
-    "money": "refunded",
-    "note": false,
-    "saysMoney": false
-   }
+   "statusOnly": "owed",
+   "readsError": "owed",
+   "asksFirst": "owed",
+   "mayRefund": "refunded"
   },
   {
    "payment": "charged",
@@ -342,26 +162,10 @@
    "first": "shiphero",
    "loseReply": false,
    "sentTwice": false,
-   "statusOnly": {
-    "money": "owed",
-    "note": false,
-    "saysMoney": false
-   },
-   "readsError": {
-    "money": "owed",
-    "note": true,
-    "saysMoney": false
-   },
-   "asksFirst": {
-    "money": "owed",
-    "note": true,
-    "saysMoney": true
-   },
-   "mayRefund": {
-    "money": "refunded",
-    "note": false,
-    "saysMoney": false
-   }
+   "statusOnly": "owed",
+   "readsError": "owed",
+   "asksFirst": "owed",
+   "mayRefund": "refunded"
   },
   {
    "payment": "charged",
@@ -370,26 +174,10 @@
    "first": "step",
    "loseReply": true,
    "sentTwice": true,
-   "statusOnly": {
-    "money": "refunded",
-    "note": false,
-    "saysMoney": false
-   },
-   "readsError": {
-    "money": "refunded",
-    "note": true,
-    "saysMoney": false
-   },
-   "asksFirst": {
-    "money": "refunded",
-    "note": false,
-    "saysMoney": false
-   },
-   "mayRefund": {
-    "money": "refunded",
-    "note": false,
-    "saysMoney": false
-   }
+   "statusOnly": "refunded",
+   "readsError": "refunded",
+   "asksFirst": "refunded",
+   "mayRefund": "refunded"
   },
   {
    "payment": "charged",
@@ -398,26 +186,10 @@
    "first": "step",
    "loseReply": true,
    "sentTwice": false,
-   "statusOnly": {
-    "money": "refunded",
-    "note": true,
-    "saysMoney": false
-   },
-   "readsError": {
-    "money": "refunded",
-    "note": true,
-    "saysMoney": false
-   },
-   "asksFirst": {
-    "money": "refunded",
-    "note": false,
-    "saysMoney": false
-   },
-   "mayRefund": {
-    "money": "refunded",
-    "note": false,
-    "saysMoney": false
-   }
+   "statusOnly": "refunded",
+   "readsError": "refunded",
+   "asksFirst": "refunded",
+   "mayRefund": "refunded"
   },
   {
    "payment": "charged",
@@ -426,26 +198,10 @@
    "first": "step",
    "loseReply": false,
    "sentTwice": true,
-   "statusOnly": {
-    "money": "refunded",
-    "note": false,
-    "saysMoney": false
-   },
-   "readsError": {
-    "money": "refunded",
-    "note": true,
-    "saysMoney": false
-   },
-   "asksFirst": {
-    "money": "refunded",
-    "note": false,
-    "saysMoney": false
-   },
-   "mayRefund": {
-    "money": "refunded",
-    "note": false,
-    "saysMoney": false
-   }
+   "statusOnly": "refunded",
+   "readsError": "refunded",
+   "asksFirst": "refunded",
+   "mayRefund": "refunded"
   },
   {
    "payment": "charged",
@@ -454,474 +210,58 @@
    "first": "step",
    "loseReply": false,
    "sentTwice": false,
-   "statusOnly": {
-    "money": "refunded",
-    "note": false,
-    "saysMoney": false
-   },
-   "readsError": {
-    "money": "refunded",
-    "note": false,
-    "saysMoney": false
-   },
-   "asksFirst": {
-    "money": "refunded",
-    "note": false,
-    "saysMoney": false
-   },
-   "mayRefund": {
-    "money": "refunded",
-    "note": false,
-    "saysMoney": false
-   }
+   "statusOnly": "refunded",
+   "readsError": "refunded",
+   "asksFirst": "refunded",
+   "mayRefund": "refunded"
   },
   {
    "payment": "charged",
    "cancelInShopify": false,
-   "refundSwitch": true,
-   "first": "shiphero",
-   "loseReply": true,
-   "sentTwice": true,
-   "statusOnly": {
-    "money": "refunded",
-    "note": false,
-    "saysMoney": false
-   },
-   "readsError": {
-    "money": "refunded",
-    "note": true,
-    "saysMoney": false
-   },
-   "asksFirst": {
-    "money": "refunded",
-    "note": false,
-    "saysMoney": false
-   },
-   "mayRefund": {
-    "money": "refunded",
-    "note": false,
-    "saysMoney": false
-   }
-  },
-  {
-   "payment": "charged",
-   "cancelInShopify": false,
-   "refundSwitch": true,
-   "first": "shiphero",
-   "loseReply": true,
-   "sentTwice": false,
-   "statusOnly": {
-    "money": "refunded",
-    "note": true,
-    "saysMoney": false
-   },
-   "readsError": {
-    "money": "refunded",
-    "note": true,
-    "saysMoney": false
-   },
-   "asksFirst": {
-    "money": "refunded",
-    "note": false,
-    "saysMoney": false
-   },
-   "mayRefund": {
-    "money": "refunded",
-    "note": false,
-    "saysMoney": false
-   }
-  },
-  {
-   "payment": "charged",
-   "cancelInShopify": false,
-   "refundSwitch": true,
-   "first": "shiphero",
-   "loseReply": false,
-   "sentTwice": true,
-   "statusOnly": {
-    "money": "refunded",
-    "note": false,
-    "saysMoney": false
-   },
-   "readsError": {
-    "money": "refunded",
-    "note": true,
-    "saysMoney": false
-   },
-   "asksFirst": {
-    "money": "refunded",
-    "note": false,
-    "saysMoney": false
-   },
-   "mayRefund": {
-    "money": "refunded",
-    "note": false,
-    "saysMoney": false
-   }
-  },
-  {
-   "payment": "charged",
-   "cancelInShopify": false,
-   "refundSwitch": true,
-   "first": "shiphero",
-   "loseReply": false,
-   "sentTwice": false,
-   "statusOnly": {
-    "money": "refunded",
-    "note": false,
-    "saysMoney": false
-   },
-   "readsError": {
-    "money": "refunded",
-    "note": false,
-    "saysMoney": false
-   },
-   "asksFirst": {
-    "money": "refunded",
-    "note": false,
-    "saysMoney": false
-   },
-   "mayRefund": {
-    "money": "refunded",
-    "note": false,
-    "saysMoney": false
-   }
-  },
-  {
-   "payment": "charged",
-   "cancelInShopify": false,
-   "refundSwitch": true,
+   "refundSwitch": null,
    "first": "step",
    "loseReply": true,
    "sentTwice": true,
-   "statusOnly": {
-    "money": "refunded",
-    "note": false,
-    "saysMoney": false
-   },
-   "readsError": {
-    "money": "refunded",
-    "note": true,
-    "saysMoney": false
-   },
-   "asksFirst": {
-    "money": "refunded",
-    "note": false,
-    "saysMoney": false
-   },
-   "mayRefund": {
-    "money": "refunded",
-    "note": false,
-    "saysMoney": false
-   }
+   "statusOnly": "refunded",
+   "readsError": "refunded",
+   "asksFirst": "refunded",
+   "mayRefund": "refunded"
   },
   {
    "payment": "charged",
    "cancelInShopify": false,
-   "refundSwitch": true,
+   "refundSwitch": null,
    "first": "step",
    "loseReply": true,
    "sentTwice": false,
-   "statusOnly": {
-    "money": "refunded",
-    "note": true,
-    "saysMoney": false
-   },
-   "readsError": {
-    "money": "refunded",
-    "note": true,
-    "saysMoney": false
-   },
-   "asksFirst": {
-    "money": "refunded",
-    "note": false,
-    "saysMoney": false
-   },
-   "mayRefund": {
-    "money": "refunded",
-    "note": false,
-    "saysMoney": false
-   }
+   "statusOnly": "refunded",
+   "readsError": "refunded",
+   "asksFirst": "refunded",
+   "mayRefund": "refunded"
   },
   {
    "payment": "charged",
    "cancelInShopify": false,
-   "refundSwitch": true,
+   "refundSwitch": null,
    "first": "step",
    "loseReply": false,
    "sentTwice": true,
-   "statusOnly": {
-    "money": "refunded",
-    "note": false,
-    "saysMoney": false
-   },
-   "readsError": {
-    "money": "refunded",
-    "note": true,
-    "saysMoney": false
-   },
-   "asksFirst": {
-    "money": "refunded",
-    "note": false,
-    "saysMoney": false
-   },
-   "mayRefund": {
-    "money": "refunded",
-    "note": false,
-    "saysMoney": false
-   }
+   "statusOnly": "refunded",
+   "readsError": "refunded",
+   "asksFirst": "refunded",
+   "mayRefund": "refunded"
   },
   {
    "payment": "charged",
    "cancelInShopify": false,
-   "refundSwitch": true,
+   "refundSwitch": null,
    "first": "step",
    "loseReply": false,
    "sentTwice": false,
-   "statusOnly": {
-    "money": "refunded",
-    "note": false,
-    "saysMoney": false
-   },
-   "readsError": {
-    "money": "refunded",
-    "note": false,
-    "saysMoney": false
-   },
-   "asksFirst": {
-    "money": "refunded",
-    "note": false,
-    "saysMoney": false
-   },
-   "mayRefund": {
-    "money": "refunded",
-    "note": false,
-    "saysMoney": false
-   }
-  },
-  {
-   "payment": "charged",
-   "cancelInShopify": false,
-   "refundSwitch": false,
-   "first": "shiphero",
-   "loseReply": true,
-   "sentTwice": true,
-   "statusOnly": {
-    "money": "refunded",
-    "note": false,
-    "saysMoney": false
-   },
-   "readsError": {
-    "money": "refunded",
-    "note": true,
-    "saysMoney": false
-   },
-   "asksFirst": {
-    "money": "refunded",
-    "note": false,
-    "saysMoney": false
-   },
-   "mayRefund": {
-    "money": "refunded",
-    "note": false,
-    "saysMoney": false
-   }
-  },
-  {
-   "payment": "charged",
-   "cancelInShopify": false,
-   "refundSwitch": false,
-   "first": "shiphero",
-   "loseReply": true,
-   "sentTwice": false,
-   "statusOnly": {
-    "money": "refunded",
-    "note": true,
-    "saysMoney": false
-   },
-   "readsError": {
-    "money": "refunded",
-    "note": true,
-    "saysMoney": false
-   },
-   "asksFirst": {
-    "money": "refunded",
-    "note": false,
-    "saysMoney": false
-   },
-   "mayRefund": {
-    "money": "refunded",
-    "note": false,
-    "saysMoney": false
-   }
-  },
-  {
-   "payment": "charged",
-   "cancelInShopify": false,
-   "refundSwitch": false,
-   "first": "shiphero",
-   "loseReply": false,
-   "sentTwice": true,
-   "statusOnly": {
-    "money": "refunded",
-    "note": false,
-    "saysMoney": false
-   },
-   "readsError": {
-    "money": "refunded",
-    "note": true,
-    "saysMoney": false
-   },
-   "asksFirst": {
-    "money": "refunded",
-    "note": false,
-    "saysMoney": false
-   },
-   "mayRefund": {
-    "money": "refunded",
-    "note": false,
-    "saysMoney": false
-   }
-  },
-  {
-   "payment": "charged",
-   "cancelInShopify": false,
-   "refundSwitch": false,
-   "first": "shiphero",
-   "loseReply": false,
-   "sentTwice": false,
-   "statusOnly": {
-    "money": "refunded",
-    "note": false,
-    "saysMoney": false
-   },
-   "readsError": {
-    "money": "refunded",
-    "note": false,
-    "saysMoney": false
-   },
-   "asksFirst": {
-    "money": "refunded",
-    "note": false,
-    "saysMoney": false
-   },
-   "mayRefund": {
-    "money": "refunded",
-    "note": false,
-    "saysMoney": false
-   }
-  },
-  {
-   "payment": "charged",
-   "cancelInShopify": false,
-   "refundSwitch": false,
-   "first": "step",
-   "loseReply": true,
-   "sentTwice": true,
-   "statusOnly": {
-    "money": "refunded",
-    "note": false,
-    "saysMoney": false
-   },
-   "readsError": {
-    "money": "refunded",
-    "note": true,
-    "saysMoney": false
-   },
-   "asksFirst": {
-    "money": "refunded",
-    "note": false,
-    "saysMoney": false
-   },
-   "mayRefund": {
-    "money": "refunded",
-    "note": false,
-    "saysMoney": false
-   }
-  },
-  {
-   "payment": "charged",
-   "cancelInShopify": false,
-   "refundSwitch": false,
-   "first": "step",
-   "loseReply": true,
-   "sentTwice": false,
-   "statusOnly": {
-    "money": "refunded",
-    "note": true,
-    "saysMoney": false
-   },
-   "readsError": {
-    "money": "refunded",
-    "note": true,
-    "saysMoney": false
-   },
-   "asksFirst": {
-    "money": "refunded",
-    "note": false,
-    "saysMoney": false
-   },
-   "mayRefund": {
-    "money": "refunded",
-    "note": false,
-    "saysMoney": false
-   }
-  },
-  {
-   "payment": "charged",
-   "cancelInShopify": false,
-   "refundSwitch": false,
-   "first": "step",
-   "loseReply": false,
-   "sentTwice": true,
-   "statusOnly": {
-    "money": "refunded",
-    "note": false,
-    "saysMoney": false
-   },
-   "readsError": {
-    "money": "refunded",
-    "note": true,
-    "saysMoney": false
-   },
-   "asksFirst": {
-    "money": "refunded",
-    "note": false,
-    "saysMoney": false
-   },
-   "mayRefund": {
-    "money": "refunded",
-    "note": false,
-    "saysMoney": false
-   }
-  },
-  {
-   "payment": "charged",
-   "cancelInShopify": false,
-   "refundSwitch": false,
-   "first": "step",
-   "loseReply": false,
-   "sentTwice": false,
-   "statusOnly": {
-    "money": "refunded",
-    "note": false,
-    "saysMoney": false
-   },
-   "readsError": {
-    "money": "refunded",
-    "note": false,
-    "saysMoney": false
-   },
-   "asksFirst": {
-    "money": "refunded",
-    "note": false,
-    "saysMoney": false
-   },
-   "mayRefund": {
-    "money": "refunded",
-    "note": false,
-    "saysMoney": false
-   }
+   "statusOnly": "refunded",
+   "readsError": "refunded",
+   "asksFirst": "refunded",
+   "mayRefund": "refunded"
   },
   {
    "payment": "hold",
@@ -930,26 +270,10 @@
    "first": "shiphero",
    "loseReply": true,
    "sentTwice": true,
-   "statusOnly": {
-    "money": "released",
-    "note": false,
-    "saysMoney": false
-   },
-   "readsError": {
-    "money": "released",
-    "note": true,
-    "saysMoney": false
-   },
-   "asksFirst": {
-    "money": "released",
-    "note": false,
-    "saysMoney": false
-   },
-   "mayRefund": {
-    "money": "released",
-    "note": false,
-    "saysMoney": false
-   }
+   "statusOnly": "released",
+   "readsError": "released",
+   "asksFirst": "released",
+   "mayRefund": "released"
   },
   {
    "payment": "hold",
@@ -958,26 +282,10 @@
    "first": "shiphero",
    "loseReply": true,
    "sentTwice": false,
-   "statusOnly": {
-    "money": "released",
-    "note": true,
-    "saysMoney": false
-   },
-   "readsError": {
-    "money": "released",
-    "note": true,
-    "saysMoney": false
-   },
-   "asksFirst": {
-    "money": "released",
-    "note": false,
-    "saysMoney": false
-   },
-   "mayRefund": {
-    "money": "released",
-    "note": false,
-    "saysMoney": false
-   }
+   "statusOnly": "released",
+   "readsError": "released",
+   "asksFirst": "released",
+   "mayRefund": "released"
   },
   {
    "payment": "hold",
@@ -986,26 +294,10 @@
    "first": "shiphero",
    "loseReply": false,
    "sentTwice": true,
-   "statusOnly": {
-    "money": "released",
-    "note": false,
-    "saysMoney": false
-   },
-   "readsError": {
-    "money": "released",
-    "note": true,
-    "saysMoney": false
-   },
-   "asksFirst": {
-    "money": "released",
-    "note": false,
-    "saysMoney": false
-   },
-   "mayRefund": {
-    "money": "released",
-    "note": false,
-    "saysMoney": false
-   }
+   "statusOnly": "released",
+   "readsError": "released",
+   "asksFirst": "released",
+   "mayRefund": "released"
   },
   {
    "payment": "hold",
@@ -1014,26 +306,10 @@
    "first": "shiphero",
    "loseReply": false,
    "sentTwice": false,
-   "statusOnly": {
-    "money": "released",
-    "note": false,
-    "saysMoney": false
-   },
-   "readsError": {
-    "money": "released",
-    "note": true,
-    "saysMoney": false
-   },
-   "asksFirst": {
-    "money": "released",
-    "note": false,
-    "saysMoney": false
-   },
-   "mayRefund": {
-    "money": "released",
-    "note": false,
-    "saysMoney": false
-   }
+   "statusOnly": "released",
+   "readsError": "released",
+   "asksFirst": "released",
+   "mayRefund": "released"
   },
   {
    "payment": "hold",
@@ -1042,26 +318,10 @@
    "first": "step",
    "loseReply": true,
    "sentTwice": true,
-   "statusOnly": {
-    "money": "released",
-    "note": false,
-    "saysMoney": false
-   },
-   "readsError": {
-    "money": "released",
-    "note": true,
-    "saysMoney": false
-   },
-   "asksFirst": {
-    "money": "released",
-    "note": false,
-    "saysMoney": false
-   },
-   "mayRefund": {
-    "money": "released",
-    "note": false,
-    "saysMoney": false
-   }
+   "statusOnly": "released",
+   "readsError": "released",
+   "asksFirst": "released",
+   "mayRefund": "released"
   },
   {
    "payment": "hold",
@@ -1070,26 +330,10 @@
    "first": "step",
    "loseReply": true,
    "sentTwice": false,
-   "statusOnly": {
-    "money": "released",
-    "note": true,
-    "saysMoney": false
-   },
-   "readsError": {
-    "money": "released",
-    "note": true,
-    "saysMoney": false
-   },
-   "asksFirst": {
-    "money": "released",
-    "note": false,
-    "saysMoney": false
-   },
-   "mayRefund": {
-    "money": "released",
-    "note": false,
-    "saysMoney": false
-   }
+   "statusOnly": "released",
+   "readsError": "released",
+   "asksFirst": "released",
+   "mayRefund": "released"
   },
   {
    "payment": "hold",
@@ -1098,26 +342,10 @@
    "first": "step",
    "loseReply": false,
    "sentTwice": true,
-   "statusOnly": {
-    "money": "released",
-    "note": false,
-    "saysMoney": false
-   },
-   "readsError": {
-    "money": "released",
-    "note": true,
-    "saysMoney": false
-   },
-   "asksFirst": {
-    "money": "released",
-    "note": false,
-    "saysMoney": false
-   },
-   "mayRefund": {
-    "money": "released",
-    "note": false,
-    "saysMoney": false
-   }
+   "statusOnly": "released",
+   "readsError": "released",
+   "asksFirst": "released",
+   "mayRefund": "released"
   },
   {
    "payment": "hold",
@@ -1126,26 +354,10 @@
    "first": "step",
    "loseReply": false,
    "sentTwice": false,
-   "statusOnly": {
-    "money": "released",
-    "note": false,
-    "saysMoney": false
-   },
-   "readsError": {
-    "money": "released",
-    "note": false,
-    "saysMoney": false
-   },
-   "asksFirst": {
-    "money": "released",
-    "note": false,
-    "saysMoney": false
-   },
-   "mayRefund": {
-    "money": "released",
-    "note": false,
-    "saysMoney": false
-   }
+   "statusOnly": "released",
+   "readsError": "released",
+   "asksFirst": "released",
+   "mayRefund": "released"
   },
   {
    "payment": "hold",
@@ -1154,26 +366,10 @@
    "first": "shiphero",
    "loseReply": true,
    "sentTwice": true,
-   "statusOnly": {
-    "money": "released",
-    "note": false,
-    "saysMoney": false
-   },
-   "readsError": {
-    "money": "released",
-    "note": true,
-    "saysMoney": false
-   },
-   "asksFirst": {
-    "money": "released",
-    "note": false,
-    "saysMoney": false
-   },
-   "mayRefund": {
-    "money": "released",
-    "note": false,
-    "saysMoney": false
-   }
+   "statusOnly": "released",
+   "readsError": "released",
+   "asksFirst": "released",
+   "mayRefund": "released"
   },
   {
    "payment": "hold",
@@ -1182,26 +378,10 @@
    "first": "shiphero",
    "loseReply": true,
    "sentTwice": false,
-   "statusOnly": {
-    "money": "released",
-    "note": true,
-    "saysMoney": false
-   },
-   "readsError": {
-    "money": "released",
-    "note": true,
-    "saysMoney": false
-   },
-   "asksFirst": {
-    "money": "released",
-    "note": false,
-    "saysMoney": false
-   },
-   "mayRefund": {
-    "money": "released",
-    "note": false,
-    "saysMoney": false
-   }
+   "statusOnly": "released",
+   "readsError": "released",
+   "asksFirst": "released",
+   "mayRefund": "released"
   },
   {
    "payment": "hold",
@@ -1210,26 +390,10 @@
    "first": "shiphero",
    "loseReply": false,
    "sentTwice": true,
-   "statusOnly": {
-    "money": "released",
-    "note": false,
-    "saysMoney": false
-   },
-   "readsError": {
-    "money": "released",
-    "note": true,
-    "saysMoney": false
-   },
-   "asksFirst": {
-    "money": "released",
-    "note": false,
-    "saysMoney": false
-   },
-   "mayRefund": {
-    "money": "released",
-    "note": false,
-    "saysMoney": false
-   }
+   "statusOnly": "released",
+   "readsError": "released",
+   "asksFirst": "released",
+   "mayRefund": "released"
   },
   {
    "payment": "hold",
@@ -1238,26 +402,10 @@
    "first": "shiphero",
    "loseReply": false,
    "sentTwice": false,
-   "statusOnly": {
-    "money": "released",
-    "note": false,
-    "saysMoney": false
-   },
-   "readsError": {
-    "money": "released",
-    "note": true,
-    "saysMoney": false
-   },
-   "asksFirst": {
-    "money": "released",
-    "note": false,
-    "saysMoney": false
-   },
-   "mayRefund": {
-    "money": "released",
-    "note": false,
-    "saysMoney": false
-   }
+   "statusOnly": "released",
+   "readsError": "released",
+   "asksFirst": "released",
+   "mayRefund": "released"
   },
   {
    "payment": "hold",
@@ -1266,26 +414,10 @@
    "first": "step",
    "loseReply": true,
    "sentTwice": true,
-   "statusOnly": {
-    "money": "released",
-    "note": false,
-    "saysMoney": false
-   },
-   "readsError": {
-    "money": "released",
-    "note": true,
-    "saysMoney": false
-   },
-   "asksFirst": {
-    "money": "released",
-    "note": false,
-    "saysMoney": false
-   },
-   "mayRefund": {
-    "money": "released",
-    "note": false,
-    "saysMoney": false
-   }
+   "statusOnly": "released",
+   "readsError": "released",
+   "asksFirst": "released",
+   "mayRefund": "released"
   },
   {
    "payment": "hold",
@@ -1294,26 +426,10 @@
    "first": "step",
    "loseReply": true,
    "sentTwice": false,
-   "statusOnly": {
-    "money": "released",
-    "note": true,
-    "saysMoney": false
-   },
-   "readsError": {
-    "money": "released",
-    "note": true,
-    "saysMoney": false
-   },
-   "asksFirst": {
-    "money": "released",
-    "note": false,
-    "saysMoney": false
-   },
-   "mayRefund": {
-    "money": "released",
-    "note": false,
-    "saysMoney": false
-   }
+   "statusOnly": "released",
+   "readsError": "released",
+   "asksFirst": "released",
+   "mayRefund": "released"
   },
   {
    "payment": "hold",
@@ -1322,26 +438,10 @@
    "first": "step",
    "loseReply": false,
    "sentTwice": true,
-   "statusOnly": {
-    "money": "released",
-    "note": false,
-    "saysMoney": false
-   },
-   "readsError": {
-    "money": "released",
-    "note": true,
-    "saysMoney": false
-   },
-   "asksFirst": {
-    "money": "released",
-    "note": false,
-    "saysMoney": false
-   },
-   "mayRefund": {
-    "money": "released",
-    "note": false,
-    "saysMoney": false
-   }
+   "statusOnly": "released",
+   "readsError": "released",
+   "asksFirst": "released",
+   "mayRefund": "released"
   },
   {
    "payment": "hold",
@@ -1350,474 +450,58 @@
    "first": "step",
    "loseReply": false,
    "sentTwice": false,
-   "statusOnly": {
-    "money": "released",
-    "note": false,
-    "saysMoney": false
-   },
-   "readsError": {
-    "money": "released",
-    "note": false,
-    "saysMoney": false
-   },
-   "asksFirst": {
-    "money": "released",
-    "note": false,
-    "saysMoney": false
-   },
-   "mayRefund": {
-    "money": "released",
-    "note": false,
-    "saysMoney": false
-   }
+   "statusOnly": "released",
+   "readsError": "released",
+   "asksFirst": "released",
+   "mayRefund": "released"
   },
   {
    "payment": "hold",
    "cancelInShopify": false,
-   "refundSwitch": true,
-   "first": "shiphero",
-   "loseReply": true,
-   "sentTwice": true,
-   "statusOnly": {
-    "money": "released",
-    "note": false,
-    "saysMoney": false
-   },
-   "readsError": {
-    "money": "released",
-    "note": true,
-    "saysMoney": false
-   },
-   "asksFirst": {
-    "money": "released",
-    "note": false,
-    "saysMoney": false
-   },
-   "mayRefund": {
-    "money": "released",
-    "note": false,
-    "saysMoney": false
-   }
-  },
-  {
-   "payment": "hold",
-   "cancelInShopify": false,
-   "refundSwitch": true,
-   "first": "shiphero",
-   "loseReply": true,
-   "sentTwice": false,
-   "statusOnly": {
-    "money": "released",
-    "note": true,
-    "saysMoney": false
-   },
-   "readsError": {
-    "money": "released",
-    "note": true,
-    "saysMoney": false
-   },
-   "asksFirst": {
-    "money": "released",
-    "note": false,
-    "saysMoney": false
-   },
-   "mayRefund": {
-    "money": "released",
-    "note": false,
-    "saysMoney": false
-   }
-  },
-  {
-   "payment": "hold",
-   "cancelInShopify": false,
-   "refundSwitch": true,
-   "first": "shiphero",
-   "loseReply": false,
-   "sentTwice": true,
-   "statusOnly": {
-    "money": "released",
-    "note": false,
-    "saysMoney": false
-   },
-   "readsError": {
-    "money": "released",
-    "note": true,
-    "saysMoney": false
-   },
-   "asksFirst": {
-    "money": "released",
-    "note": false,
-    "saysMoney": false
-   },
-   "mayRefund": {
-    "money": "released",
-    "note": false,
-    "saysMoney": false
-   }
-  },
-  {
-   "payment": "hold",
-   "cancelInShopify": false,
-   "refundSwitch": true,
-   "first": "shiphero",
-   "loseReply": false,
-   "sentTwice": false,
-   "statusOnly": {
-    "money": "released",
-    "note": false,
-    "saysMoney": false
-   },
-   "readsError": {
-    "money": "released",
-    "note": false,
-    "saysMoney": false
-   },
-   "asksFirst": {
-    "money": "released",
-    "note": false,
-    "saysMoney": false
-   },
-   "mayRefund": {
-    "money": "released",
-    "note": false,
-    "saysMoney": false
-   }
-  },
-  {
-   "payment": "hold",
-   "cancelInShopify": false,
-   "refundSwitch": true,
+   "refundSwitch": null,
    "first": "step",
    "loseReply": true,
    "sentTwice": true,
-   "statusOnly": {
-    "money": "released",
-    "note": false,
-    "saysMoney": false
-   },
-   "readsError": {
-    "money": "released",
-    "note": true,
-    "saysMoney": false
-   },
-   "asksFirst": {
-    "money": "released",
-    "note": false,
-    "saysMoney": false
-   },
-   "mayRefund": {
-    "money": "released",
-    "note": false,
-    "saysMoney": false
-   }
+   "statusOnly": "released",
+   "readsError": "released",
+   "asksFirst": "released",
+   "mayRefund": "released"
   },
   {
    "payment": "hold",
    "cancelInShopify": false,
-   "refundSwitch": true,
+   "refundSwitch": null,
    "first": "step",
    "loseReply": true,
    "sentTwice": false,
-   "statusOnly": {
-    "money": "released",
-    "note": true,
-    "saysMoney": false
-   },
-   "readsError": {
-    "money": "released",
-    "note": true,
-    "saysMoney": false
-   },
-   "asksFirst": {
-    "money": "released",
-    "note": false,
-    "saysMoney": false
-   },
-   "mayRefund": {
-    "money": "released",
-    "note": false,
-    "saysMoney": false
-   }
+   "statusOnly": "released",
+   "readsError": "released",
+   "asksFirst": "released",
+   "mayRefund": "released"
   },
   {
    "payment": "hold",
    "cancelInShopify": false,
-   "refundSwitch": true,
+   "refundSwitch": null,
    "first": "step",
    "loseReply": false,
    "sentTwice": true,
-   "statusOnly": {
-    "money": "released",
-    "note": false,
-    "saysMoney": false
-   },
-   "readsError": {
-    "money": "released",
-    "note": true,
-    "saysMoney": false
-   },
-   "asksFirst": {
-    "money": "released",
-    "note": false,
-    "saysMoney": false
-   },
-   "mayRefund": {
-    "money": "released",
-    "note": false,
-    "saysMoney": false
-   }
+   "statusOnly": "released",
+   "readsError": "released",
+   "asksFirst": "released",
+   "mayRefund": "released"
   },
   {
    "payment": "hold",
    "cancelInShopify": false,
-   "refundSwitch": true,
+   "refundSwitch": null,
    "first": "step",
    "loseReply": false,
    "sentTwice": false,
-   "statusOnly": {
-    "money": "released",
-    "note": false,
-    "saysMoney": false
-   },
-   "readsError": {
-    "money": "released",
-    "note": false,
-    "saysMoney": false
-   },
-   "asksFirst": {
-    "money": "released",
-    "note": false,
-    "saysMoney": false
-   },
-   "mayRefund": {
-    "money": "released",
-    "note": false,
-    "saysMoney": false
-   }
-  },
-  {
-   "payment": "hold",
-   "cancelInShopify": false,
-   "refundSwitch": false,
-   "first": "shiphero",
-   "loseReply": true,
-   "sentTwice": true,
-   "statusOnly": {
-    "money": "released",
-    "note": false,
-    "saysMoney": false
-   },
-   "readsError": {
-    "money": "released",
-    "note": true,
-    "saysMoney": false
-   },
-   "asksFirst": {
-    "money": "released",
-    "note": false,
-    "saysMoney": false
-   },
-   "mayRefund": {
-    "money": "released",
-    "note": false,
-    "saysMoney": false
-   }
-  },
-  {
-   "payment": "hold",
-   "cancelInShopify": false,
-   "refundSwitch": false,
-   "first": "shiphero",
-   "loseReply": true,
-   "sentTwice": false,
-   "statusOnly": {
-    "money": "released",
-    "note": true,
-    "saysMoney": false
-   },
-   "readsError": {
-    "money": "released",
-    "note": true,
-    "saysMoney": false
-   },
-   "asksFirst": {
-    "money": "released",
-    "note": false,
-    "saysMoney": false
-   },
-   "mayRefund": {
-    "money": "released",
-    "note": false,
-    "saysMoney": false
-   }
-  },
-  {
-   "payment": "hold",
-   "cancelInShopify": false,
-   "refundSwitch": false,
-   "first": "shiphero",
-   "loseReply": false,
-   "sentTwice": true,
-   "statusOnly": {
-    "money": "released",
-    "note": false,
-    "saysMoney": false
-   },
-   "readsError": {
-    "money": "released",
-    "note": true,
-    "saysMoney": false
-   },
-   "asksFirst": {
-    "money": "released",
-    "note": false,
-    "saysMoney": false
-   },
-   "mayRefund": {
-    "money": "released",
-    "note": false,
-    "saysMoney": false
-   }
-  },
-  {
-   "payment": "hold",
-   "cancelInShopify": false,
-   "refundSwitch": false,
-   "first": "shiphero",
-   "loseReply": false,
-   "sentTwice": false,
-   "statusOnly": {
-    "money": "released",
-    "note": false,
-    "saysMoney": false
-   },
-   "readsError": {
-    "money": "released",
-    "note": false,
-    "saysMoney": false
-   },
-   "asksFirst": {
-    "money": "released",
-    "note": false,
-    "saysMoney": false
-   },
-   "mayRefund": {
-    "money": "released",
-    "note": false,
-    "saysMoney": false
-   }
-  },
-  {
-   "payment": "hold",
-   "cancelInShopify": false,
-   "refundSwitch": false,
-   "first": "step",
-   "loseReply": true,
-   "sentTwice": true,
-   "statusOnly": {
-    "money": "released",
-    "note": false,
-    "saysMoney": false
-   },
-   "readsError": {
-    "money": "released",
-    "note": true,
-    "saysMoney": false
-   },
-   "asksFirst": {
-    "money": "released",
-    "note": false,
-    "saysMoney": false
-   },
-   "mayRefund": {
-    "money": "released",
-    "note": false,
-    "saysMoney": false
-   }
-  },
-  {
-   "payment": "hold",
-   "cancelInShopify": false,
-   "refundSwitch": false,
-   "first": "step",
-   "loseReply": true,
-   "sentTwice": false,
-   "statusOnly": {
-    "money": "released",
-    "note": true,
-    "saysMoney": false
-   },
-   "readsError": {
-    "money": "released",
-    "note": true,
-    "saysMoney": false
-   },
-   "asksFirst": {
-    "money": "released",
-    "note": false,
-    "saysMoney": false
-   },
-   "mayRefund": {
-    "money": "released",
-    "note": false,
-    "saysMoney": false
-   }
-  },
-  {
-   "payment": "hold",
-   "cancelInShopify": false,
-   "refundSwitch": false,
-   "first": "step",
-   "loseReply": false,
-   "sentTwice": true,
-   "statusOnly": {
-    "money": "released",
-    "note": false,
-    "saysMoney": false
-   },
-   "readsError": {
-    "money": "released",
-    "note": true,
-    "saysMoney": false
-   },
-   "asksFirst": {
-    "money": "released",
-    "note": false,
-    "saysMoney": false
-   },
-   "mayRefund": {
-    "money": "released",
-    "note": false,
-    "saysMoney": false
-   }
-  },
-  {
-   "payment": "hold",
-   "cancelInShopify": false,
-   "refundSwitch": false,
-   "first": "step",
-   "loseReply": false,
-   "sentTwice": false,
-   "statusOnly": {
-    "money": "released",
-    "note": false,
-    "saysMoney": false
-   },
-   "readsError": {
-    "money": "released",
-    "note": false,
-    "saysMoney": false
-   },
-   "asksFirst": {
-    "money": "released",
-    "note": false,
-    "saysMoney": false
-   },
-   "mayRefund": {
-    "money": "released",
-    "note": false,
-    "saysMoney": false
-   }
+   "statusOnly": "released",
+   "readsError": "released",
+   "asksFirst": "released",
+   "mayRefund": "released"
   }
  ]
 }

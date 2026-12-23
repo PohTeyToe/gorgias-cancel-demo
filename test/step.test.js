@@ -5,12 +5,14 @@ import { buildSchema, parse, validate } from 'graphql'
 import { cancelSafely } from '../step/cancel-safely.js'
 import { OPERATIONS } from '../step/operations.js'
 import { createStore } from '../stand-in/store.js'
-import { setups } from '../stand-in/run-case.js'
+import { graphqlEngine } from '../stand-in/graphql-engine.js'
+import { pageEngine } from '../stand-in/page-engine.js'
+import { METHODS, cases, runCase, setups } from '../stand-in/run-case.js'
 
 const sdl = readFileSync(new URL('../schema/shopify-2026-10.graphql', import.meta.url), 'utf8')
 
 async function go({ store: options, before, client, mayRefund = false, times = 1 } = {}) {
-  const store = createStore(sdl, options)
+  const store = createStore(graphqlEngine, options)
   before?.(store)
   const shopify = store.client(client?.(store))
   let result
@@ -63,7 +65,7 @@ test('a refund that stays pending stops with "don’t send another"', async () =
 })
 test('a refused refund stops, passes on what Shopify said, and is not resent', async () => {
   const r = await go({ store: { fault: 'refund-refused' }, before: cancelledUnpaid, mayRefund: true })
-  assert.equal(r.done, false); assert.equal(r.sent('RefundOrder'), 1); assert.equal(r.note.first, 'Refund $180 once.'); assert.match(r.note.said, /refused/)
+  assert.equal(r.done, false); assert.equal(r.sent('RefundOrder'), 1); assert.equal(r.note.first, 'Check if the $180 refund went through. If not, refund once.'); assert.match(r.note.said, /refused/)
 })
 for (const fault of ['no-refund-permission', 'job-fails', 'job-never-ends']) test(`cancel can’t finish (${fault}): says the order is still open`, async () => {
   const r = await go({ store: { fault }, mayRefund: true })
@@ -71,7 +73,7 @@ for (const fault of ['no-refund-permission', 'job-fails', 'job-never-ends']) tes
   assert.ok(r.note.facts.includes('The order is still open.')); assert.equal(r.sent('RefundOrder'), 0); assert.equal(r.sent('CancelOrder'), 1)
 })
 test('a partial refund, two payments or two currencies go to a person', async () => {
-  const partial = await go({ before: (s) => { s.refundBefore(60); s.cancel({ refund: false }) }, mayRefund: true })
+  const partial = await go({ before: (s) => { s.refundByHand(60); s.cancel({ refund: false }) }, mayRefund: true })
   assert.match(partial.note.first, /only \$60 went back/); assert.equal(partial.sent('RefundOrder'), 0)
   for (const options of [{ payments: 2 }, { presentment: 'CAD' }]) {
     const r = await go({ store: options, before: cancelledUnpaid, mayRefund: true })
@@ -98,16 +100,16 @@ test('lose any one reply, in any setup, sent once or twice: never more than one 
       else assert.equal(r.done, true)
     }
   }
-  assert.equal(runs, 269)
+  assert.equal(runs, 161)
 })
 test('two copies of the step at once still refund once', async () => {
-  const store = createStore(sdl); store.cancel({ refund: false })
+  const store = createStore(graphqlEngine); store.cancel({ refund: false })
   const run = () => cancelSafely({ orderId: store.orderId, shopify: store.client(), mayRefund: true, wait: async () => store.tick() })
   const both = await Promise.all([run(), run()])
   assert.ok(both.every((r) => r.done)); assert.equal(store.truth().refunded, 180)
 })
 test('someone refunds by hand just before the step does: Shopify’s default limit stops a second refund', async () => {
-  const r = await go({ before: cancelledUnpaid, mayRefund: true, client: (s) => ({ after: (c) => { if (c.n === 6) s.refundBefore(180) } }) })
+  const r = await go({ before: cancelledUnpaid, mayRefund: true, store: { limit: true }, client: (s) => ({ after: (c) => { if (c.n === 6) s.refundByHand(180) } }) })
   assert.equal(r.sent('RefundOrder'), 1); assert.equal(r.truth.refunded, 180); assert.equal(r.done, true)
 })
 test('a refund request that never arrived is resent once, with the same key', async () => {
@@ -115,4 +117,123 @@ test('a refund request that never arrived is resent once, with the same key', as
   const r = await go({ before: cancelledUnpaid, mayRefund: true, client: () => ({ drop: (c) => c.name === 'RefundOrder' && !dropped && (dropped = true) }) })
   const keys = r.calls.filter((c) => c.name === 'RefundOrder').map((c) => c.variables.key)
   assert.equal(keys.length, 2); assert.equal(keys[0], keys[1]); assert.equal(r.truth.refunded, 180); assert.equal(r.done, true)
+})
+
+// Every combination of the page's switches.
+const on = [true, false]
+test('money switch: my step sends a separate refund only when it is on and the order was cancelled with nothing back', async () => {
+  let sent = 0
+  for (const payment of ['charged', 'hold']) for (const cancelInShopify of on) for (const refundSwitch of on) for (const first of ['shiphero', 'step']) for (const mayRefund of on) {
+    const r = await runCase(graphqlEngine, mayRefund ? 'mayRefund' : 'asksFirst', { payment, cancelInShopify, refundSwitch, first })
+    const names = r.calls.map((c) => c.name)
+    const missing = payment === 'charged' && cancelInShopify && !refundSwitch && first === 'shiphero'
+    const where = JSON.stringify({ payment, cancelInShopify, refundSwitch, first, mayRefund })
+    assert.equal(names.filter((n) => n === 'RefundOrder').length, missing && mayRefund ? 1 : 0, where)
+    // An order that is still open gets the documented cancel, which asks for the full refund, whatever the switch says.
+    assert.equal(names.includes('CancelOrder'), !(cancelInShopify && first === 'shiphero'), where)
+    assert.equal(r.note?.first ?? null, missing && !mayRefund ? 'Refund $180 once.' : null, where)
+    assert.equal(r.truth.money, missing && !mayRefund ? 'owed' : payment === 'hold' ? 'released' : 'refunded', where)
+    if (names.includes('RefundOrder')) sent++
+  }
+  assert.equal(sent, 1)
+})
+
+// One order that never changes, to put any payment record in front of the step.
+const usd = (n) => ({ shopMoney: { amount: n.toFixed(2) } })
+async function look(records, { cancelled = true, received = 0, refunded = 0, capturable = false } = {}) {
+  const calls = []
+  const order = {
+    id: 'o', cancelledAt: cancelled ? 'then' : null, capturable, currencyCode: 'USD', presentmentCurrencyCode: 'USD', totalReceivedSet: usd(received), totalRefundedSet: usd(refunded),
+    transactions: records.map(([kind, status, value = 180], i) => ({ id: `t${i}`, kind, status, gateway: 'g', amountSet: usd(value) })),
+  }
+  const r = await cancelSafely({ orderId: 'o', mayRefund: true, wait: async () => {}, shopify: async (query) => {
+    const name = /\b(?:query|mutation) (\w+)/.exec(query)[1]
+    calls.push(name)
+    return { data: { order, orderCancel: { jobResult: null, orderCancelUserErrors: [{ message: 'refused' }] }, refundCreate: { refund: null, userErrors: [{ message: 'refused' }] } } }
+  } })
+  return { ...r, changes: calls.filter((c) => c !== 'OrderMoney') }
+}
+const enums = (name) => buildSchema(sdl).getType(name).getValues().map((v) => v.name)
+
+test('a refund marked anything but success or failure is never followed by another', async () => {
+  for (const status of enums('OrderTransactionStatus').filter((s) => !['SUCCESS', 'FAILURE'].includes(s))) for (const cancelled of on) {
+    const r = await look([['SALE', 'SUCCESS'], ['REFUND', status]], { received: 180, cancelled })
+    assert.deepEqual(r.changes, [], status); assert.equal(r.done, false); assert.match(r.note.first, /Don’t send another/)
+  }
+})
+test('a payment that hasn’t settled is never called "nothing charged, hold gone"', async () => {
+  for (const kind of ['SALE', 'CAPTURE']) for (const status of ['PENDING', 'AWAITING_RESPONSE', 'UNKNOWN', 'ERROR']) for (const cancelled of on) {
+    const r = await look([[kind, status]], { cancelled })
+    assert.deepEqual(r.changes, []); assert.equal(r.done, false); assert.match(r.note.first, /Don’t refund yet/); assert.ok(!r.note.facts.some((f) => /hold is gone/.test(f)))
+  }
+})
+test('every transaction kind and status in Shopify’s schema, beside a paid order and alone', async () => {
+  const acts = [], finishes = []
+  for (const kind of enums('OrderTransactionKind')) for (const status of enums('OrderTransactionStatus')) {
+    const good = status === 'SUCCESS'
+    const paid = ['SALE', 'CAPTURE'].includes(kind) && good ? 180 : 0
+    const beside = await look([['SALE', 'SUCCESS'], [kind, status]], { received: 180 + paid, refunded: kind === 'REFUND' && good ? 180 : 0 })
+    if (beside.changes.length) acts.push(`${kind} ${status}`)
+    const alone = await look([[kind, status]], { received: paid })
+    if (alone.done) finishes.push(`${kind} ${status}`)
+  }
+  // It only refunds when the extra record clearly didn't happen, or is a finished hold or release from before the charge.
+  assert.deepEqual(acts.sort(), ['AUTHORIZATION FAILURE', 'AUTHORIZATION SUCCESS', 'CAPTURE FAILURE', 'EMV_AUTHORIZATION FAILURE', 'EMV_AUTHORIZATION SUCCESS', 'REFUND FAILURE', 'SALE FAILURE', 'VOID SUCCESS'])
+  // Alone, it only calls an order settled when nothing was taken.
+  assert.deepEqual(finishes.sort(), ['AUTHORIZATION FAILURE', 'CAPTURE FAILURE', 'EMV_AUTHORIZATION FAILURE', 'REFUND FAILURE', 'SALE FAILURE', 'VOID SUCCESS'])
+})
+test('records that don’t add up go to a person', async () => {
+  const cases = [
+    [[['SALE', 'SUCCESS']], { received: 200 }],
+    [[['SALE', 'SUCCESS'], ['REFUND', 'SUCCESS', 60]], { received: 180 }],
+    [[['SALE', 'SUCCESS'], ['REFUND', 'SUCCESS'], ['REFUND', 'SUCCESS']], { received: 180, refunded: 360 }],
+    [[['CAPTURE', 'SUCCESS', 60]], { received: 60, capturable: true }],
+    [[['AUTHORIZATION', 'SUCCESS'], ['SALE', 'NEW_STATUS']], {}],
+  ]
+  for (const [records, order] of cases) { const r = await look(records, order); assert.deepEqual(r.changes, []); assert.equal(r.done, false) }
+  const held = await look([['AUTHORIZATION', 'SUCCESS']])
+  assert.equal(held.done, false); assert.match(held.note.facts[1], /may still be on hold/)
+})
+test('an open order that already had money back is not cancelled, because cancelling refunds too', async () => {
+  for (const refunded of [60, 180]) {
+    const r = await look([['SALE', 'SUCCESS'], ['REFUND', 'SUCCESS', refunded]], { cancelled: false, received: 180, refunded })
+    assert.deepEqual(r.changes, []); assert.match(r.note.first, /before you cancel/)
+  }
+})
+test('our own cancel ran but its refund hasn’t shown up: no second refund, even when allowed', async () => {
+  let cancelled = false, refunds = 0
+  const shopify = async (query) => {
+    if (query.includes('RefundOrder')) refunds++
+    if (query.includes('CancelOrder')) { cancelled = true; return { data: { orderCancel: { jobResult: { id: 'j' }, orderCancelUserErrors: [] } } } }
+    if (query.includes('CancelResult')) return { data: { node: { done: true, status: 'SUCCEEDED', errors: [] } } }
+    return { data: { order: { cancelledAt: cancelled ? 'now' : null, capturable: false, currencyCode: 'USD', presentmentCurrencyCode: 'USD', totalReceivedSet: usd(180), totalRefundedSet: usd(0), transactions: [{ id: 't', kind: 'SALE', status: 'SUCCESS', gateway: 'g', amountSet: usd(180) }] } } }
+  }
+  const r = await cancelSafely({ orderId: 'o', shopify, mayRefund: true, wait: async () => {} })
+  assert.equal(refunds, 0); assert.equal(r.note.first, 'Check if the $180 refund went through. If not, refund once.')
+})
+test('a late refund that shows up while the step is watching is not repeated', async () => {
+  const r = await go({ before: (s) => s.cancel({ refund: true, refundAppears: 3 }), mayRefund: true })
+  assert.equal(r.done, true); assert.equal(r.sent('RefundOrder'), 0); assert.equal(r.truth.refunded, 180)
+})
+test('known gap: a refund that shows up after the step stops watching is only stopped by Shopify’s own limit', async () => {
+  for (const [limit, money] of [[true, 'refunded'], [false, 'refundedTwice']]) {
+    const r = await go({ store: { limit }, before: (s) => s.cancel({ refund: true, refundAppears: 30 }), mayRefund: true })
+    r.store.settle()
+    assert.equal(r.sent('RefundOrder'), 1); assert.equal(r.store.truth().money, money)
+  }
+})
+test('Shopify says the same refund is already in progress: not resent, and the note says to check first', async () => {
+  const r = await go({ store: { fault: 'key-in-use' }, before: cancelledUnpaid, mayRefund: true })
+  assert.equal(r.sent('RefundOrder'), 1); assert.match(r.note.first, /^Check if the \$180 refund went through/); assert.match(r.note.said, /in progress/)
+  const lands = await go({ store: { fault: 'key-in-use' }, before: cancelledUnpaid, mayRefund: true, client: (s) => ({ after: (c) => { if (c.name === 'RefundOrder') s.refundByHand(180) } }) })
+  assert.equal(lands.done, true); assert.equal(lands.truth.refunded, 180)
+})
+test('the page’s light engine gives the same result as the real GraphQL one in every case', async () => {
+  const names = { OrderMoney: 'READ_ORDER', CancelOrder: 'CANCEL_ORDER', CancelResult: 'CANCEL_RESULT', RefundOrder: 'REFUND_ORDER' }
+  assert.equal(cases.length, 40)
+  for (const c of cases) for (const m of METHODS) {
+    const [a, b] = await Promise.all([graphqlEngine, pageEngine].map((engine) => runCase(engine, m, c)))
+    for (const k of ['truth', 'note', 'trail', 'calls']) assert.deepEqual(b[k], a[k])
+    assert.ok(a.calls.every((call) => names[call.name] && !call.errors))
+  }
 })
