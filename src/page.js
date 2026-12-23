@@ -133,13 +133,17 @@ $('key').addEventListener('click', () => {
 $('s-refund').addEventListener('click', () => change({ refundSwitch: !state.refundSwitch }))
 $('s-cancel').addEventListener('click', () => change({ cancelInShopify: !state.cancelInShopify }))
 $('s-may').addEventListener('click', () => change({ method: state.method === 'mayRefund' ? 'asksFirst' : 'mayRefund' }))
-$('currency').addEventListener('change', (e) => change({ currency: e.target.value }, { keepCase: true }))
+$('currency').addEventListener('change', async (e) => { await change({ currency: e.target.value }, { keepCase: true }); checkTotal() })
 $('pay').addEventListener('click', () => change({ payment: state.payment === 'hold' ? 'charged' : 'hold' }))
 $('order-first').addEventListener('click', () => change({ first: state.first === 'step' ? 'shiphero' : 'step' }))
-$('total').addEventListener('input', (e) => {
-  const amount = parseTotal(e.target.value)
+const checkTotal = () => {
+  const amount = parseTotal($('total').value)
   $('total-err').textContent = amount ? '' : `Try an amount like 64.50. Still using ${now.amount}.`
-  e.target.setAttribute('aria-invalid', !amount)
+  $('total').setAttribute('aria-invalid', !amount)
+  return amount
+}
+$('total').addEventListener('input', () => {
+  const amount = checkTotal()
   if (amount) change({ amount }, { keepCase: true })
 })
 

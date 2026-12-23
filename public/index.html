@@ -106,7 +106,7 @@
       <button type="button" data-method="mayRefund" aria-pressed="false">My step, refund on</button>
     </div>
     <p class="score" id="score" aria-live="polite"></p>
-    <p class="fine">Combinations, not how often each happens. The step is real; the store is a stand-in I wrote. It allows double refunds; none happened in these 40.</p>
+    <p class="fine">Combinations, not how often each happens. All 40 use one currency. The step is real; the store is a stand-in I wrote. It allows double refunds; none happened in these 40.</p>
     <details><summary>Why it reads the order, not the error</summary>
       <p>Shopify lists eight error codes for a cancel. None means “already cancelled”. Its example uses <code>INVALID</code>.</p>
       <a href="https://shopify.dev/docs/api/admin-graphql/latest/mutations/orderCancel" target="_blank" rel="noopener">Shopify’s cancel page</a>
@@ -118,6 +118,7 @@
 </section>
 <footer>
   <p>Never run live: no real store was called. Maya and the price are samples. Independent work by Abdallah Safi, not affiliated with Gorgias, ShipHero or Shopify.</p>
+  <p><a href="https://github.com/PohTeyToe/gorgias-cancel-demo">Code, tests and limits</a></p>
 </footer>
 </main>
 <p class="mini" id="mini" aria-hidden="true"></p>
