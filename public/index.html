@@ -64,25 +64,24 @@
     </div></div>
   </div>
 
-  <div class="verdict" aria-live="polite">
-    <strong id="v-line"></strong>
-    <p><b id="v-tag"></b> <span id="v-src"></span></p>
+  <div class="band">
+    <div class="verdict" aria-live="polite">
+      <strong id="v-line"></strong>
+      <p><b id="v-tag"></b> <span id="v-src"></span></p>
+    </div>
+    <div class="plate lead">
+      <div class="row"><span id="l-cancel">ShipHero cancels in Shopify too</span><button type="button" role="switch" aria-labelledby="l-cancel" id="s-cancel"><i></i></button><a href="https://developer.shiphero.com/schema/types/cancel-order-input.html" target="_blank" rel="noopener">On by default</a></div>
+    </div>
   </div>
-
-  <svg class="parcel" viewBox="0 0 230 170" aria-hidden="true">
-    <path d="M10 46h210v116H10z" fill="#ffd896"/><path d="M10 46 34 12h162l24 34z" fill="#f8c97b"/><path d="M98 46h34v116H98z" fill="#f0b45a"/><path d="M98 46l6-34h22l6 34z" fill="#e5a548"/>
-    <path d="M150 88h52v40h-52z" fill="#fcfaf8"/><path d="M158 100h36M158 110h36M158 119h20" stroke="#1b1a19" stroke-width="4"/>
-  </svg>
 
   <div class="desk">
     <div class="things">
       <div class="plate">
         <div class="row"><span id="l-refund">ShipHero sends the money back</span><button type="button" role="switch" aria-labelledby="l-refund" id="s-refund"><i></i></button><a href="https://developer.shiphero.com/schema/types/cancel-order-input.html" target="_blank" rel="noopener">No default stated</a></div>
-        <div class="row"><span id="l-cancel">ShipHero cancels in Shopify too</span><button type="button" role="switch" aria-labelledby="l-cancel" id="s-cancel"><i></i></button><a href="https://developer.shiphero.com/schema/types/cancel-order-input.html" target="_blank" rel="noopener">On by default</a></div>
         <div class="row mine"><span id="l-may">My step sends a missing refund</span><button type="button" role="switch" aria-labelledby="l-may" id="s-may"><i></i></button><small id="may-now"></small></div>
       </div>
       <div class="own">
-        <label class="tag"><span>Change the order total</span><span class="amt">$<input id="total" inputmode="decimal" autocomplete="off" value="180" maxlength="9" aria-describedby="total-err"></span></label>
+        <div class="tag"><label for="total">Change the order total</label><span class="amt"><select id="currency" aria-label="Currency Maya pays in"><option>USD</option><option>CAD</option><option>EUR</option></select><input id="total" inputmode="decimal" autocomplete="off" value="180" maxlength="9" aria-describedby="total-err"></span></div>
         <button type="button" class="bank" id="pay" aria-pressed="false"><span>Maya’s card</span><b id="pay-now"></b><small id="pay-flip"></small></button>
         <button type="button" class="ticket" id="order-first" aria-pressed="false"><span>Reached Shopify first</span><b id="first-now"></b><small id="first-flip"></small></button>
         <p class="err" id="total-err" role="alert"></p>
@@ -91,7 +90,7 @@
     <article class="card" aria-labelledby="t-doc">
       <h2 id="t-doc">How Gorgias describes its note</h2>
       <p id="doc-text"></p>
-      <p id="maybe">One possible reading: the log marks a working step “Status 200”, and the refusal is a 200 too, so it may show as a success.</p>
+      <p id="maybe">The log marks working steps “Status 200” and failed ones “Status 400”. Shopify’s refusal arrives as a 200, so one possible reading is that it shows as a success.</p>
       <a id="doc-link" target="_blank" rel="noopener"></a>
     </article>
   </div>
@@ -113,12 +112,12 @@
       <a href="https://shopify.dev/docs/api/admin-graphql/latest/mutations/orderCancel" target="_blank" rel="noopener">Shopify’s cancel page</a>
       <a href="https://docs.gorgias.com/en-US/view-event-logs-for-ai-agent-actions-1059784" target="_blank" rel="noopener">Gorgias’s event logs</a>
       <a href="https://shopify.dev/docs/api/usage/response-codes" target="_blank" rel="noopener">Shopify’s 200 replies</a></details>
-    <details><summary>What the step just did</summary><ol id="trail"></ol></details>
+    <details><summary>What the step just did</summary><div id="trail"></div></details>
   </div>
   <div class="cabinet" id="cabinet" role="group" aria-label="40 cases. Use the arrow keys to move."></div>
 </section>
 <footer>
-  <p>Never run live: no real store was called. Maya, her parcel and the price are samples. Independent work by Abdallah Safi, not affiliated with Gorgias, ShipHero or Shopify.</p>
+  <p>Never run live: no real store was called. Maya and the price are samples. Independent work by Abdallah Safi, not affiliated with Gorgias, ShipHero or Shopify.</p>
 </footer>
 </main>
 <p class="mini" id="mini" aria-hidden="true"></p>

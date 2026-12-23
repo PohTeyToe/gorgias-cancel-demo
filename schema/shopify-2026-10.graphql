@@ -17,6 +17,7 @@ type QueryRoot {
 type Order implements Node {
   id: ID!
   cancelledAt: DateTime
+  cancellation: OrderCancellation
   capturable: Boolean!
   currencyCode: CurrencyCode!
   presentmentCurrencyCode: CurrencyCode!
@@ -26,6 +27,10 @@ type Order implements Node {
 }
 
 scalar DateTime
+
+type OrderCancellation {
+  staffNote: String
+}
 
 enum CurrencyCode {
   USD
@@ -194,7 +199,7 @@ enum CurrencyCode {
 }
 
 type MoneyBag {
-  shopMoney: MoneyV2!
+  presentmentMoney: MoneyV2!
 }
 
 type MoneyV2 {
@@ -208,6 +213,7 @@ type OrderTransaction implements Node {
   kind: OrderTransactionKind!
   status: OrderTransactionStatus!
   gateway: String
+  parentTransaction: OrderTransaction
   amountSet: MoneyBag!
 }
 
@@ -232,7 +238,7 @@ enum OrderTransactionStatus {
 }
 
 type Mutation {
-  orderCancel(orderId: ID!, refundMethod: OrderCancelRefundMethodInput, restock: Boolean!, reason: OrderCancelReason!): OrderCancelPayload
+  orderCancel(orderId: ID!, refundMethod: OrderCancelRefundMethodInput, restock: Boolean!, reason: OrderCancelReason!, staffNote: String): OrderCancelPayload
   refundCreate(input: RefundInput!): RefundCreatePayload
 }
 

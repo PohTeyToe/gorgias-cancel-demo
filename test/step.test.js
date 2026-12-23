@@ -3,11 +3,13 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { buildSchema, parse, validate } from 'graphql'
 import { cancelSafely } from '../step/cancel-safely.js'
-import { OPERATIONS } from '../step/operations.js'
+import { OPERATIONS, STAFF_NOTE } from '../step/operations.js'
 import { createStore } from '../stand-in/store.js'
 import { graphqlEngine } from '../stand-in/graphql-engine.js'
 import { pageEngine } from '../stand-in/page-engine.js'
 import { METHODS, cases, runCase, setups } from '../stand-in/run-case.js'
+import { random } from '../evidence/random.mjs'
+import { view } from '../src/view.js'
 
 const sdl = readFileSync(new URL('../schema/shopify-2026-10.graphql', import.meta.url), 'utf8')
 
@@ -75,7 +77,7 @@ for (const fault of ['no-refund-permission', 'job-fails', 'job-never-ends']) tes
 test('a partial refund, two payments or two currencies go to a person', async () => {
   const partial = await go({ before: (s) => { s.refundByHand(60); s.cancel({ refund: false }) }, mayRefund: true })
   assert.match(partial.note.first, /only \$60 went back/); assert.equal(partial.sent('RefundOrder'), 0)
-  for (const options of [{ payments: 2 }, { presentment: 'CAD' }]) {
+  for (const options of [{ payments: [{ amount: 90 }, { amount: 90 }] }, { presentment: 'CAD' }]) {
     const r = await go({ store: options, before: cancelledUnpaid, mayRefund: true })
     assert.equal(r.done, false); assert.equal(r.sent('RefundOrder'), 0)
   }
@@ -139,12 +141,12 @@ test('money switch: my step sends a separate refund only when it is on and the o
 })
 
 // One order that never changes, to put any payment record in front of the step.
-const usd = (n) => ({ shopMoney: { amount: n.toFixed(2) } })
-async function look(records, { cancelled = true, received = 0, refunded = 0, capturable = false } = {}) {
+const usd = (n) => ({ presentmentMoney: { amount: n.toFixed(2) } })
+async function look(records, { cancelled = true, received = 0, refunded = 0, capturable = false, currency = 'USD', cancellation = { staffNote: null } } = {}) {
   const calls = []
   const order = {
-    id: 'o', cancelledAt: cancelled ? 'then' : null, capturable, currencyCode: 'USD', presentmentCurrencyCode: 'USD', totalReceivedSet: usd(received), totalRefundedSet: usd(refunded),
-    transactions: records.map(([kind, status, value = 180], i) => ({ id: `t${i}`, kind, status, gateway: 'g', amountSet: usd(value) })),
+    id: 'o', cancelledAt: cancelled ? 'then' : null, cancellation: cancelled ? cancellation : null, capturable, currencyCode: 'USD', presentmentCurrencyCode: currency, totalReceivedSet: usd(received), totalRefundedSet: usd(refunded),
+    transactions: records.map(([kind, status, value = 180, parent = null], i) => ({ id: `t${i}`, parentTransaction: parent === null ? null : { id: `t${parent}` }, kind, status, gateway: 'g', amountSet: usd(value) })),
   }
   const r = await cancelSafely({ orderId: 'o', mayRefund: true, wait: async () => {}, shopify: async (query) => {
     const name = /\b(?:query|mutation) (\w+)/.exec(query)[1]
@@ -177,10 +179,10 @@ test('every transaction kind and status in Shopify’s schema, beside a paid ord
     const alone = await look([[kind, status]], { received: paid })
     if (alone.done) finishes.push(`${kind} ${status}`)
   }
-  // It only refunds when the extra record clearly didn't happen, or is a finished hold or release from before the charge.
-  assert.deepEqual(acts.sort(), ['AUTHORIZATION FAILURE', 'AUTHORIZATION SUCCESS', 'CAPTURE FAILURE', 'EMV_AUTHORIZATION FAILURE', 'EMV_AUTHORIZATION SUCCESS', 'REFUND FAILURE', 'SALE FAILURE', 'VOID SUCCESS'])
+  // It only refunds when the extra record clearly didn't happen.
+  assert.deepEqual(acts.sort(), ['AUTHORIZATION FAILURE', 'CAPTURE FAILURE', 'EMV_AUTHORIZATION FAILURE', 'REFUND FAILURE', 'SALE FAILURE'])
   // Alone, it only calls an order settled when nothing was taken.
-  assert.deepEqual(finishes.sort(), ['AUTHORIZATION FAILURE', 'CAPTURE FAILURE', 'EMV_AUTHORIZATION FAILURE', 'REFUND FAILURE', 'SALE FAILURE', 'VOID SUCCESS'])
+  assert.deepEqual(finishes.sort(), ['AUTHORIZATION FAILURE', 'CAPTURE FAILURE', 'EMV_AUTHORIZATION FAILURE', 'REFUND FAILURE', 'SALE FAILURE'])
 })
 test('records that don’t add up go to a person', async () => {
   const cases = [
@@ -206,7 +208,7 @@ test('our own cancel ran but its refund hasn’t shown up: no second refund, eve
     if (query.includes('RefundOrder')) refunds++
     if (query.includes('CancelOrder')) { cancelled = true; return { data: { orderCancel: { jobResult: { id: 'j' }, orderCancelUserErrors: [] } } } }
     if (query.includes('CancelResult')) return { data: { node: { done: true, status: 'SUCCEEDED', errors: [] } } }
-    return { data: { order: { cancelledAt: cancelled ? 'now' : null, capturable: false, currencyCode: 'USD', presentmentCurrencyCode: 'USD', totalReceivedSet: usd(180), totalRefundedSet: usd(0), transactions: [{ id: 't', kind: 'SALE', status: 'SUCCESS', gateway: 'g', amountSet: usd(180) }] } } }
+    return { data: { order: { cancelledAt: cancelled ? 'now' : null, cancellation: cancelled ? { staffNote: null } : null, capturable: false, currencyCode: 'USD', presentmentCurrencyCode: 'USD', totalReceivedSet: usd(180), totalRefundedSet: usd(0), transactions: [{ id: 't', kind: 'SALE', status: 'SUCCESS', gateway: 'g', amountSet: usd(180) }] } } }
   }
   const r = await cancelSafely({ orderId: 'o', shopify, mayRefund: true, wait: async () => {} })
   assert.equal(refunds, 0); assert.equal(r.note.first, 'Check if the $180 refund went through. If not, refund once.')
@@ -236,4 +238,84 @@ test('the page’s light engine gives the same result as the real GraphQL one in
     for (const k of ['truth', 'note', 'trail', 'calls']) assert.deepEqual(b[k], a[k])
     assert.ok(a.calls.every((call) => names[call.name] && !call.errors))
   }
+})
+
+test('two currencies: the note gives what the buyer paid, in their currency, and nothing is sent', async () => {
+  const note = async (options, before = cancelledUnpaid) => { const r = await go({ store: options, before, mayRefund: true }); assert.equal(r.sent('RefundOrder'), 0); return r.note }
+  assert.deepEqual(await note({ amount: 250, presentment: 'CAD' }), { facts: ['CA$250 charged.', 'CA$0 refunded.', 'The buyer pays in CAD.', 'The order says Cancelled.'], first: 'Refund the full CA$250 they paid, in CAD, once.', said: null })
+  assert.deepEqual(await note({ amount: 85.5, presentment: 'EUR' }), { facts: ['€85.50 charged.', '€0 refunded.', 'The buyer pays in EUR.', 'The order says Cancelled.'], first: 'Refund the full €85.50 they paid, in EUR, once.', said: null })
+  const partly = await note({ amount: 250, presentment: 'CAD' }, (s) => { s.refundByHand(60); s.cancel({ refund: false }) })
+  assert.equal(partly.first, 'Check why only CA$60 went back before you send the rest.')
+  // A full refund in the buyer's currency counts as full, whatever the exchange rate did since.
+  const r = await go({ store: { amount: 250, presentment: 'CAD' }, before: (s) => s.cancel({ refund: true }) })
+  assert.equal(r.done, true)
+})
+test('a rerun knows its own earlier cancel by the staff note and never sends a second refund', async () => {
+  assert.ok(STAFF_NOTE.length <= 255) // Shopify's limit
+  for (const [when, refundAppears] of [['between runs', 12], ['during run 2', 6], ['never', null]]) {
+    const store = createStore(graphqlEngine, { refundAppears })
+    const shopify = store.client()
+    const run = () => cancelSafely({ orderId: store.orderId, shopify, mayRefund: true, wait: async () => store.tick() })
+    const one = await run()
+    assert.equal(one.done, false, when); assert.equal(one.note.first, 'Check if the $180 refund went through. If not, refund once.')
+    if (when === 'between runs') store.settle()
+    const two = await run()
+    store.settle()
+    assert.equal(shopify.calls.filter((c) => c.name === 'RefundOrder').length, 0, when)
+    assert.equal(two.done, refundAppears !== null, when); assert.equal(store.truth().refunded, refundAppears === null ? 0 : 180)
+    if (!two.done) assert.equal(two.note.first, one.note.first)
+  }
+  // An order that is cancelled but won't say by whom is treated the same way.
+  const unsigned = await look([['SALE', 'SUCCESS']], { received: 180, cancellation: null })
+  assert.deepEqual(unsigned.changes, []); assert.match(unsigned.note.first, /^Check if/)
+})
+test('two holds, one released: the note gives only the hold that is left', async () => {
+  const r = await look([['AUTHORIZATION', 'SUCCESS', 180], ['AUTHORIZATION', 'SUCCESS', 200], ['VOID', 'SUCCESS', 180, 0]])
+  assert.equal(r.done, false); assert.deepEqual(r.note.facts, ['Nothing charged.', '$200 may still be on hold.', 'The order says Cancelled.']); assert.equal(r.note.first, 'Check the $200 hold is gone before you tell the customer.')
+  const both = await look([['AUTHORIZATION', 'SUCCESS', 180], ['AUTHORIZATION', 'SUCCESS', 200], ['VOID', 'SUCCESS', 180, 0], ['VOID', 'SUCCESS', 0, 1]])
+  assert.equal(both.done, true)
+})
+test('gift card refunded, card hold not released: not done, and the note gives the hold', async () => {
+  const mixed = [['SALE', 'SUCCESS', 50], ['AUTHORIZATION', 'SUCCESS', 130], ['REFUND', 'SUCCESS', 50, 0]]
+  const r = await look(mixed, { received: 50, refunded: 50 })
+  assert.equal(r.done, false); assert.deepEqual(r.note.facts, ['$50 charged.', '$50 refunded.', '$130 may still be on hold.', 'The order says Cancelled.']); assert.equal(r.note.first, 'Check the $130 hold is gone before you tell the customer.')
+  const owed = await look(mixed.slice(0, 2), { received: 50 })
+  assert.deepEqual(owed.changes, []); assert.equal(owed.note.first, 'Refund $50 once. Then check the $130 hold is gone.')
+  const released = await look([...mixed, ['VOID', 'SUCCESS', 130, 1]], { received: 50, refunded: 50 })
+  assert.equal(released.done, true)
+  // Still open: one cancel refunds the card and releases the hold.
+  const open = await go({ store: { payments: [{ amount: 50 }, { hold: true, amount: 130 }] } })
+  assert.equal(open.done, true); assert.equal(open.truth.money, 'refunded'); assert.equal(open.truth.onHold, 0)
+})
+test('5,000 random orders: no wrong amount, no false "done", and the only double refund is the one the README names', async () => {
+  const c = await random({ orders: 5000, seed: 7 })
+  assert.deepEqual(c.examples, []); assert.deepEqual(c.unexplained, [])
+  assert.equal(c.wrongAmounts, 0); assert.equal(c.falseDone, 0); assert.equal(c.doubleRefunds, c.lateRefundBySomeoneElse); assert.ok(c.refunds > 1000)
+})
+test('all 40 drawers in all three modes: headline, bubble, till, reason, switch text and drawer colour agree', async () => {
+  const results = JSON.parse(readFileSync(new URL('../evidence/results.json', import.meta.url), 'utf8'))
+  let seen = 0
+  for (const mode of ['readsError', 'asksFirst', 'mayRefund']) for (const row of results.rows) {
+    const { payment, cancelInShopify, refundSwitch, first, loseReply, sentTwice } = row
+    const state = { payment, cancelInShopify, refundSwitch: refundSwitch ?? false, first, loseReply, sentTwice, amount: 180, currency: 'USD', mayRefund: mode === 'mayRefund' }
+    const mine = await runCase(pageEngine, state.mayRefund ? 'mayRefund' : 'asksFirst', state)
+    const v = view(state, { mine, plain: await runCase(pageEngine, 'readsError', state) })
+    // Worked out from the setup and the calls, not from what the view read.
+    const sent = mine.calls.some((c) => c.name === 'RefundOrder')
+    const byShipHero = cancelInShopify && first === 'shiphero'
+    const money = payment === 'hold' ? 'released' : byShipHero && !refundSwitch && !sent ? 'owed' : 'refunded'
+    const where = `${mode} ${JSON.stringify(row)}`
+    assert.equal(v.headline, { owed: 'Maya is still owed $180.', refunded: 'Maya has her $180 back.', released: 'Maya was never charged.' }[money], where)
+    assert.deepEqual([v.bubble(false), v.bubble(true)], { owed: ['Where’s my $180?', 'Still waiting.'], refunded: ['Got it, thanks!', 'Got it, thanks!'], released: ['Never charged. Phew.', 'Never charged. Phew.'] }[money], where)
+    assert.equal(v.till, { owed: 'Maya’s $180', refunded: 'Refunded', released: 'Hold released' }[money], where)
+    assert.match(v.reason.lead + v.reason.text, money === 'owed' ? /she’s owed/ : sent ? /^It refunded once/
+      : payment === 'hold' ? (byShipHero && refundSwitch ? /authorization is voided/ : /hold will be automatically released/)
+        : byShipHero ? /a refund is issued instead/ : /^It cancelled the order/, where)
+    assert.match(v.mayNow, money === 'owed' ? /^Off: a person/ : sent ? /^On: it sent one/ : payment === 'hold' ? /never charged/ : byShipHero ? /ShipHero refunded her/ : /its cancel refunded her/, where)
+    assert.equal(v.first, money === 'owed' ? 'Refund $180 once.' : null, where)
+    assert.equal(row[mode], money, where)
+    assert.equal(v.runs.length, sentTwice ? 2 : 1); assert.ok(v.runs.every((lines) => lines.length))
+    seen++
+  }
+  assert.equal(seen, 120)
 })

@@ -1,51 +1,19 @@
 import results from '../evidence/results.json'
-import { cash, facts } from '../step/note.js'
+import { cash } from '../step/note.js'
 import { pageEngine } from '../stand-in/page-engine.js'
 import { runCase } from '../stand-in/run-case.js'
+import { shipheroFirst, view } from './view.js'
 
 const $ = (id) => document.getElementById(id)
 const scene = $('scene')
 const still = matchMedia('(prefers-reduced-motion: reduce)')
 const START = { payment: 'charged', cancelInShopify: true, refundSwitch: false, first: 'shiphero', loseReply: false, sentTwice: false }
-const state = { ...START, amount: 180, mayRefund: false }
+const state = { ...START, amount: 180, currency: 'USD', mayRefund: false }
 
-const SHIPHERO = 'https://developer.shiphero.com/schema/types/cancel-order-input.html'
-const SHOPIFY = 'https://shopify.dev/docs/api/admin-graphql/latest/mutations/orderCancel'
-const QUOTES = {
-  refund: ['ShipHero says', 'if the payment was already captured, a refund is issued instead', SHIPHERO],
-  void: ['ShipHero says', 'if the payment was authorized but not yet captured, the authorization is voided', SHIPHERO],
-  release: ['Shopify says', 'that hold will be automatically released when the order is cancelled', SHOPIFY],
-  owed: ['My reading', 'Whether to attempt to reverse the order\'s payment', SHIPHERO],
-}
-
-/** A plain dollar amount from 0.01 to 99,999.99, or null. */
+/** A plain amount from 0.01 to 99,999.99, or null. */
 function parseTotal(text) {
   const t = text.trim().replace(/^\$\s*/, '').replace(/^(\d{1,2}),(\d{3})/, '$1$2')
   return /^(\d{1,5}(\.\d{0,2})?|\.\d{1,2})$/.test(t) && Number(t) > 0 ? Number(t) : null
-}
-
-function reason(mine) {
-  const sent = mine.trail.find((t) => t.did === 'refund')
-  const cancelled = mine.trail.some((t) => t.did === 'cancel')
-  if (sent) return ['My step', 'It refunded once, then read the order again to be sure.']
-  if (cancelled) return state.payment === 'charged' ? ['My step', 'It cancelled the order, asked for the refund and checked it arrived.'] : QUOTES.release
-  if (state.payment === 'hold') return state.refundSwitch ? QUOTES.void : QUOTES.release
-  return state.refundSwitch ? QUOTES.refund : QUOTES.owed
-}
-
-const TRAIL = { read: (t) => `Read the order: ${t.cancelled ? 'cancelled' : 'still open'}, ${{ owed: 'money still owed', refunded: 'refunded', released: 'never charged', held: 'money on hold', refunding: 'refund on its way', partial: 'partly refunded' }[t.money]}`, cancel: (t) => `Asked Shopify to cancel: ${t.said}`, ask: () => 'Asked if the cancel had finished', refund: (t) => `Sent one refund: ${t.said}` }
-
-const shipheroFirst = () => state.cancelInShopify && state.first === 'shiphero'
-/** Cancelled with nothing back: the only time the money switch matters. */
-const missing = (mine) => mine.truth.money === 'owed' || mine.trail.some((t) => t.did === 'refund')
-
-/** The two documented steps as rows: what ran, what came back, and why. */
-function steps(plain) {
-  return [['Cancel in ShipHero', 'Done'], ...plain.tries.map(({ reply }, i) => [
-    i ? 'Second try' : 'Cancel Shopify order',
-    { done: 'Done', refused: 'Refused', lost: 'No reply' }[reply],
-    reply === 'lost' ? 'The reply got lost' : reply === 'refused' ? (shipheroFirst() ? 'ShipHero already cancelled it' : 'The first try already cancelled it') : '',
-  ])]
 }
 
 let turn = 0
@@ -55,64 +23,65 @@ async function runDesk() {
   return { mine, plain }
 }
 
-function paint({ mine, plain }) {
-  const amount = cash(state.amount * 1000)
-  const money = mine.truth.money
-  document.querySelectorAll('[data-total]').forEach((el) => { el.textContent = amount })
-  scene.dataset.money = money
+const el = (tag, textContent, more) => Object.assign(document.createElement(tag), { textContent }, more)
+let now // what the desk shows
+function paint(result) {
+  now = view(state, result)
+  document.querySelectorAll('[data-total]').forEach((e) => { e.textContent = now.amount })
+  scene.dataset.money = now.money
 
-  $('log').replaceChildren(...steps(plain).map(([text, said, why]) => {
-    const li = document.createElement('li')
-    li.className = said === 'Done' ? 'good' : 'bad'
-    li.append(document.createElement('i'), Object.assign(document.createElement('span'), { textContent: text }), Object.assign(document.createElement('em'), { textContent: said }))
-    if (why) li.append(Object.assign(document.createElement('small'), { textContent: why }))
+  $('log').replaceChildren(...now.steps.map(([text, said, why]) => {
+    const li = el('li', '', { className: said === 'Done' ? 'good' : 'bad' })
+    li.append(el('i', ''), el('span', text), el('em', said))
+    if (why) li.append(el('small', why))
     return li
   }))
-  const noted = Boolean(plain.note)
-  $('doc-text').textContent = !noted ? 'Both steps finished, so no note.'
-    : 'It says AI Agent “failed to perform one or more Action steps” and links to the event log.' + (plain.reply === 'refused' ? ' Its docs don’t say if Shopify’s refusal counts as failed.' : '')
-  $('maybe').hidden = plain.reply !== 'refused'
-  $('doc-link').textContent = noted ? 'Gorgias’s custom Actions page' : 'Gorgias’s event logs page'
-  $('doc-link').href = noted
+  $('doc-text').textContent = !now.noted ? 'Both steps finished, so no note.'
+    : 'It says AI Agent “failed to perform one or more Action steps” and links to the event log.' + (now.refused ? ' Its docs don’t say if Shopify’s refusal counts as failed.' : '')
+  $('maybe').hidden = !now.refused
+  $('doc-link').textContent = now.noted ? 'Gorgias’s custom Actions page' : 'Gorgias’s event logs page'
+  $('doc-link').href = now.noted
     ? 'https://docs.gorgias.com/en-US/create-actions-use-advanced-options-to-build-custom-actions-for-ai-agent-1060364'
     : 'https://docs.gorgias.com/en-US/view-event-logs-for-ai-agent-actions-1059784'
 
-  const lines = mine.note?.facts ?? facts(mine.order)
-  $('facts').replaceChildren(...lines.map((text) => Object.assign(document.createElement('li'), { textContent: text })))
-  $('t-mine').textContent = mine.done ? 'No note needed. My step read:' : 'The note my step writes'
-  $('first').textContent = mine.note?.first ?? ''
-  $('first').hidden = mine.done
-  $('sheet').classList.toggle('done', mine.done)
-  $('mini').textContent = mine.done ? `No note needed. ${lines.slice(0, 2).join(' ')}` : `${lines.slice(0, 2).join(' ')} ${mine.note.first}`
+  $('facts').replaceChildren(...now.facts.map((text) => el('li', text)))
+  $('t-mine').textContent = now.first ? 'The note my step writes' : 'No note needed. My step read:'
+  $('first').textContent = now.first ?? ''
+  $('first').hidden = !now.first
+  $('sheet').classList.toggle('done', !now.first)
+  $('mini').textContent = now.mini
 
-  $('v-line').textContent = { owed: `Maya is still owed ${amount}.`, refunded: `Maya has her ${amount} back.`, released: 'Maya was never charged.' }[money]
-  $('slip').textContent = money === 'refunded' ? 'Refunded' : 'Hold released'
-  const [tag, text, url] = reason(mine)
+  const { tag, text, url, lead } = now.reason
+  $('v-line').textContent = now.headline
   $('v-tag').textContent = tag
-  const quote = url && Object.assign(document.createElement('a'), { href: url, target: '_blank', rel: 'noopener', textContent: `“${text}”` })
-  $('v-src').replaceChildren(...(tag === 'My reading' ? ['With ShipHero’s refund off, she’s owed. No page says it outright. ', quote] : [quote ?? text]))
+  $('v-src').replaceChildren(lead, url ? el('a', `“${text}”`, { href: url, target: '_blank', rel: 'noopener' }) : text)
+  if (now.money !== 'owed') $('slip').textContent = now.till
 
-  $('trail').replaceChildren(...mine.trail.map((t) => TRAIL[t.did](t)).filter((t, i, all) => t !== all[i - 1]).map((t) => Object.assign(document.createElement('li'), { textContent: t })))
+  $('trail').replaceChildren(...now.runs.flatMap((lines, i) => {
+    const list = el('ol', '')
+    list.append(...lines.map((line) => el('li', line)))
+    return now.runs.length > 1 ? [el('b', i ? 'Second run' : 'First run'), list] : [list]
+  }))
 
   $('s-refund').setAttribute('aria-checked', state.refundSwitch)
   $('s-cancel').setAttribute('aria-checked', state.cancelInShopify)
   $('s-may').setAttribute('aria-checked', state.mayRefund)
-  $('may-now').textContent = missing(mine) ? (state.mayRefund ? 'On: it sends one' : 'Off: a person sends it')
-    : money === 'released' ? 'Not needed: never charged' : mine.trail.some((t) => t.did === 'cancel') ? 'Not needed: its cancel refunds her' : 'Not needed: she has it'
+  $('may-now').textContent = now.mayNow
   $('s-refund').disabled = $('order-first').disabled = !state.cancelInShopify
+  $('currency').value = state.currency
   const hold = state.payment === 'hold'
   $('pay-now').textContent = hold ? 'On hold' : 'Charged'
   $('pay-flip').textContent = hold ? 'Tap: charge it' : 'Tap: only hold it'
   $('pay').setAttribute('aria-pressed', hold)
-  $('first-now').textContent = shipheroFirst() ? 'ShipHero' : 'The next step'
+  $('first-now').textContent = shipheroFirst(state) ? 'ShipHero' : 'The next step'
   $('first-flip').textContent = state.cancelInShopify ? 'The docs don’t say. Tap to swap' : 'ShipHero leaves Shopify alone'
-  $('order-first').setAttribute('aria-pressed', !shipheroFirst())
+  $('order-first').setAttribute('aria-pressed', !shipheroFirst(state))
   speak()
 }
 
 function speak() {
   const open = scene.dataset.open === 'true'
-  $('bubble').textContent = { owed: open ? 'Still waiting.' : `Where’s my ${cash(state.amount * 1000)}?`, refunded: 'Got it, thanks!', released: 'Never charged. Phew.' }[scene.dataset.money]
+  $('bubble').textContent = now.bubble(open)
   $('key').textContent = open ? 'Close the till' : 'Open the till'
   $('key').setAttribute('aria-expanded', open)
 }
@@ -121,7 +90,7 @@ function speak() {
 function fly() {
   if (still.matches || scene.dataset.money !== 'refunded' || scene.dataset.open !== 'true') return
   const from = $('drawer').getBoundingClientRect(), to = $('maya').querySelector('svg').getBoundingClientRect()
-  const bill = Object.assign(document.createElement('div'), { className: 'fly', ariaHidden: 'true', textContent: cash(state.amount * 1000) })
+  const bill = Object.assign(document.createElement('div'), { className: 'fly', ariaHidden: 'true', textContent: now.amount })
   document.body.append(bill)
   const x = from.left + from.width / 2 - 70 + scrollX, y = from.top + 45 + scrollY
   bill.style.left = `${x}px`; bill.style.top = `${y}px`
@@ -161,11 +130,12 @@ $('key').addEventListener('click', () => {
 $('s-refund').addEventListener('click', () => change({ refundSwitch: !state.refundSwitch }))
 $('s-cancel').addEventListener('click', () => change({ cancelInShopify: !state.cancelInShopify }))
 $('s-may').addEventListener('click', () => change({ mayRefund: !state.mayRefund }))
+$('currency').addEventListener('change', (e) => change({ currency: e.target.value }, { keepCase: true }))
 $('pay').addEventListener('click', () => change({ payment: state.payment === 'hold' ? 'charged' : 'hold' }))
 $('order-first').addEventListener('click', () => change({ first: state.first === 'step' ? 'shiphero' : 'step' }))
 $('total').addEventListener('input', (e) => {
   const amount = parseTotal(e.target.value)
-  $('total-err').textContent = amount ? '' : `Try an amount like 64.50. Still using ${cash(state.amount * 1000)}.`
+  $('total-err').textContent = amount ? '' : `Try an amount like 64.50. Still using ${now.amount}.`
   e.target.setAttribute('aria-invalid', !amount)
   if (amount) change({ amount }, { keepCase: true })
 })
@@ -179,7 +149,7 @@ const boxes = results.rows.map((row, i) => {
   b.append(document.createElement('i'))
   b.addEventListener('click', () => {
     const { payment, cancelInShopify, refundSwitch, first, loseReply, sentTwice } = row
-    change({ payment, cancelInShopify, refundSwitch: refundSwitch ?? false, first, loseReply, sentTwice, mayRefund: method === 'mayRefund' }, { keepCase: true })
+    change({ payment, cancelInShopify, refundSwitch: refundSwitch ?? false, first, loseReply, sentTwice, currency: 'USD', mayRefund: method === 'mayRefund' }, { keepCase: true })
     scene.dataset.open = 'true'
     scene.scrollIntoView({ behavior: still.matches ? 'auto' : 'smooth' })
     $('key').focus({ preventScroll: true })
@@ -220,9 +190,10 @@ change({})
 
 // On a phone the sheet scrolls away from the switches, so a short copy of it stays at the bottom.
 const inView = new Map()
+const controls = [document.querySelector('.lead'), document.querySelector('.desk')]
 const watch = new IntersectionObserver((seen) => {
   seen.forEach((e) => inView.set(e.target, e.isIntersecting))
-  $('mini').classList.toggle('up', !inView.get($('sheet')) && inView.get(document.querySelector('.desk')))
+  $('mini').classList.toggle('up', !inView.get($('sheet')) && controls.some((e) => inView.get(e)))
 })
 watch.observe($('sheet'))
-watch.observe(document.querySelector('.desk'))
+controls.forEach((e) => watch.observe(e))

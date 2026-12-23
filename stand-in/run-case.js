@@ -7,15 +7,15 @@ export const METHODS = ['statusOnly', 'readsError', 'asksFirst', 'mayRefund']
 // The documented second step: ask Shopify to cancel and refund, then take the reply at its word.
 async function twoStep({ store, shopify, readsError }) {
   try {
-    const { data, errors } = await shopify(CANCEL_ORDER, { orderId: store.orderId })
+    const { data, errors } = await shopify(CANCEL_ORDER, { orderId: store.orderId, staffNote: null })
     const refused = Boolean(errors?.length || data.orderCancel.orderCancelUserErrors.length)
     return { note: readsError && refused, reply: refused ? 'refused' : 'done' }
   } catch { return { note: true, reply: 'lost' } }
 }
 
 /** One order from start to finish: ShipHero's cancel, then one of the four methods. */
-export async function runCase(engine, method, { payment, cancelInShopify, refundSwitch, first, amount = 180, loseReply = false, sentTwice = false }) {
-  const store = createStore(engine, { payment, amount })
+export async function runCase(engine, method, { payment, cancelInShopify, refundSwitch, first, amount = 180, currency = 'USD', loseReply = false, sentTwice = false }) {
+  const store = createStore(engine, { payment, amount, presentment: currency })
   const shiphero = () => { if (cancelInShopify) store.cancel({ refund: refundSwitch }) }
   if (first === 'shiphero') shiphero()
 

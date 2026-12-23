@@ -1,9 +1,9 @@
 // Finishes a cancel in Shopify after the warehouse app has cancelled its side.
 // It trusts the order's money, not the reply to the cancel, and it stops with a note when it can't finish.
-import { READ_ORDER, CANCEL_ORDER, CANCEL_RESULT, REFUND_ORDER } from './operations.js'
+import { READ_ORDER, CANCEL_ORDER, CANCEL_RESULT, REFUND_ORDER, STAFF_NOTE } from './operations.js'
 import { writeNote } from './note.js'
 
-const units = (amount) => Math.round(Number(amount) * 1000)
+const units = (set) => Math.round(Number(set.presentmentMoney.amount) * 1000)
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
 
 const BUSY = ['refunding', 'settling']
@@ -16,31 +16,46 @@ const NAMES = { REFUND: 'A refund', SALE: 'A payment', CAPTURE: 'A payment', AUT
 export function read(order) {
   const all = order.transactions
   const happened = (kinds) => all.filter((t) => kinds.includes(t.kind) && t.status === 'SUCCESS')
-  const sum = (list) => list.reduce((n, t) => n + units(t.amountSet.shopMoney.amount), 0)
+  const sum = (list) => list.reduce((n, t) => n + units(t.amountSet), 0)
   const unsure = (kinds) => all.find((t) => kinds.includes(t.kind) && !['SUCCESS', 'FAILURE'].includes(t.status))
   const marked = (t) => t && `${NAMES[t.kind] ?? `A ${t.kind} record`} is marked ${t.status.toLowerCase().replaceAll('_', ' ')}.`
 
-  const charged = units(order.totalReceivedSet.shopMoney.amount)
-  const refunded = units(order.totalRefundedSet.shopMoney.amount)
+  const charged = units(order.totalReceivedSet), refunded = units(order.totalRefundedSet)
   const payments = happened(PAYMENTS), holds = happened(HOLDS)
-  const hadHold = holds.length > 0
+
+  // A capture or a release ends the hold it names. If it names none, the amount has to match,
+  // except that a release recorded as 0 ends the only hold. Anything less certain leaves the hold open.
+  const open = [...holds]
+  let strayRelease = false
+  for (const t of happened(['CAPTURE', 'VOID'])) {
+    const parent = t.parentTransaction?.id, value = units(t.amountSet)
+    const i = open.findIndex((h) => (parent ? h.id === parent : units(h.amountSet) === value || (t.kind === 'VOID' && !value && holds.length === 1)))
+    if (i >= 0) open.splice(i, 1)
+    else if (t.kind === 'VOID') strayRelease = true
+  }
+  const onHold = sum(open)
 
   const refund = unsure(['REFUND']), payment = unsure(PAYMENTS)
   const odd = all.find((t) => !(t.kind in NAMES)) ?? unsure([...HOLDS, 'VOID']) ?? all.find((t) => t.kind === 'VOID' && t.status === 'FAILURE')
   const mismatch = all.length >= 50 ? 'There are too many payment records to check.'
     : sum(payments) !== charged || sum(happened(['REFUND'])) !== refunded ? 'The payment records don’t match the totals.'
       : refunded > charged ? 'More went back than was charged.'
-        : charged && order.capturable ? 'More could still be charged.' : null
+        : strayRelease ? 'A release doesn’t match any hold.'
+          : order.capturable && !onHold ? 'More could still be charged.' : null
 
   const [money, why] = refund ? ['refunding', marked(refund)]
     : payment ? ['settling', marked(payment)]
       : odd ? ['unclear', marked(odd)]
         : mismatch ? ['unclear', mismatch]
-          : charged === 0 ? [order.capturable || happened(['VOID']).length < holds.length ? 'held' : 'released']
-            : [refunded === charged ? 'refunded' : refunded > 0 ? 'partial' : 'owed']
+          : refunded === charged ? [onHold ? 'held' : charged ? 'refunded' : 'released']
+            : [refunded ? 'partial' : 'owed']
+  const cancelled = Boolean(order.cancelledAt)
   return {
-    cancelled: Boolean(order.cancelledAt), money, why: why ?? null, charged, refunded, hadHold, onHold: sum(holds),
-    currency: order.currencyCode, oneCurrency: order.currencyCode === order.presentmentCurrencyCode, payments,
+    cancelled, money, why: why ?? null, charged, refunded, onHold, hadHold: holds.length > 0, payments,
+    currency: order.presentmentCurrencyCode, oneCurrency: order.currencyCode === order.presentmentCurrencyCode,
+    // Did this step cancel it, now or in an earlier run? Then a full refund was already asked for.
+    ours: cancelled && order.cancellation?.staffNote === STAFF_NOTE,
+    unsigned: cancelled && !order.cancellation,
   }
 }
 
@@ -102,8 +117,8 @@ export async function cancelSafely({ orderId, shopify, mayRefund = false, wait =
     if (!order) return finish(false, null)
   }
   if (!order.cancelled) {
-    if (!['owed', 'held', 'released'].includes(order.money)) return finish(false, order)
-    const cancel = await send('cancel', CANCEL_ORDER, { orderId }, (d) => ({ id: d.orderCancel?.jobResult?.id, errors: d.orderCancel?.orderCancelUserErrors ?? [] }))
+    if (order.refunded || !['owed', 'held', 'released'].includes(order.money)) return finish(false, order)
+    const cancel = await send('cancel', CANCEL_ORDER, { orderId, staffNote: STAFF_NOTE }, (d) => ({ id: d.orderCancel?.jobResult?.id, errors: d.orderCancel?.orderCancelUserErrors ?? [] }))
     said = cancel.said
     // Unless Shopify clearly refused, our cancel may have sent the refund already.
     triedRefund = !cancel.refused
@@ -124,7 +139,8 @@ export async function cancelSafely({ orderId, shopify, mayRefund = false, wait =
   if (!settled(order)) order = await readUntil(settled)
   if (!order) return finish(false, null)
   if (settled(order)) return finish(true, order)
-  if (order.money !== 'owed' || !mayRefund || triedRefund || !order.oneCurrency || order.payments.length !== 1) return finish(false, order, said)
+  triedRefund ||= order.ours || order.unsigned
+  if (order.money !== 'owed' || !mayRefund || triedRefund || !order.oneCurrency || order.onHold || order.payments.length !== 1) return finish(false, order, said)
 
   // Nothing has gone back. Refund once. For 24 hours the same key makes Shopify treat a resend as the same refund,
   // and leaving allowOverRefunding alone means it won't send more than was paid.
@@ -132,7 +148,7 @@ export async function cancelSafely({ orderId, shopify, mayRefund = false, wait =
   const [paid] = order.payments
   const input = {
     orderId, note: 'Refund for a cancelled order',
-    transactions: [{ orderId, parentId: paid.id, gateway: paid.gateway, kind: 'REFUND', amount: paid.amountSet.shopMoney.amount }],
+    transactions: [{ orderId, parentId: paid.id, gateway: paid.gateway, kind: 'REFUND', amount: paid.amountSet.presentmentMoney.amount }],
   }
   triedRefund = true
   for (let i = 0; i < 2; i++) {
